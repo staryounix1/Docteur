@@ -159,7 +159,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <!-- Top Header -->
     <header class="sticky top-0 z-30 bg-light-surface dark:bg-dark-surface border-b border-light-outline-variant dark:border-dark-outline-variant px-page-margin py-gutter-md flex items-center justify-between gap-gutter-sm">
       <div class="flex items-center gap-gutter-sm">
-        <a href="../patient-home/PatientHome.html" aria-label="العودة للرئيسية" class="w-9 h-9 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low inline-flex items-center justify-center">
+        <a href="01-patient-home-live-queue.html" aria-label="العودة للرئيسية" class="w-9 h-9 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low inline-flex items-center justify-center">
           <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_forward</span>
         </a>
         <h1 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">حجز وتدبير المواعيد</h1>
@@ -174,7 +174,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       <!-- Doctor Selection -->
       <section class="p-gutter-md rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-gutter-sm">
         <div class="flex items-center gap-gutter-sm">
-          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCvWnJS-P_9gACkFbirEpz6MM7eALwbn1msJcVWJXXk268V4P1rIhMyMzOSUilaJ6FNxtivbXVT_-GLp3a-nTUlyi3wNxrjh51Jg57BMA29qqKsz4nKginuTeWx7_7EHgBOt6ocBPv2L9Fd82dj5iz-9xqZHpOceBh1Byq6t0m8EbbMMEO-8_Mlg4x9WEy5i-rPTKZ2RE1rZXYScXTIT685PyBp9uFo3f1Kj8ZtFQL34CkDW1PX" alt="د. يوسف المنصوري" class="w-11 h-11 rounded-full object-cover">
+          <img src="../assets/avatar-youssef.svg" alt="د. يوسف المنصوري" class="w-11 h-11 rounded-full object-cover">
           <div class="flex flex-col">
             <span class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">د. يوسف المنصوري</span>
             <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">استشارة طبية • 300 درهم</span>
@@ -265,19 +265,19 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
     <!-- Bottom Navigation -->
     <nav aria-label="التنقل الرئيسي للمريض" class="fixed bottom-0 inset-x-0 max-w-[390px] mx-auto z-30 bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-t border-light-outline-variant dark:border-dark-outline-variant grid grid-cols-4 py-gutter-sm">
-      <a href="../patient-home/PatientHome.html" class="flex flex-col items-center gap-gutter-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+      <a href="01-patient-home-live-queue.html" class="flex flex-col items-center gap-gutter-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
         <span class="material-symbols-outlined" aria-hidden="true">home</span>
         <span class="font-body text-label-sm" data-design-text-token="label-sm">الرئيسية</span>
       </a>
-      <a href="BookAppointment.html" class="flex flex-col items-center gap-gutter-xs text-light-primary dark:text-dark-primary">
+      <a href="02-patient-booking-previsit.html" class="flex flex-col items-center gap-gutter-xs text-light-primary dark:text-dark-primary">
         <span class="material-symbols-outlined" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">calendar_month</span>
         <span class="font-body text-label-sm" data-design-text-token="label-sm">المواعيد</span>
       </a>
-      <a href="../patient-prescriptions/PrescriptionsAndMeds.html" class="flex flex-col items-center gap-gutter-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+      <a href="04-patient-prescription-reminder.html" class="flex flex-col items-center gap-gutter-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
         <span class="material-symbols-outlined" aria-hidden="true">prescriptions</span>
         <span class="font-body text-label-sm" data-design-text-token="label-sm">الوصفات</span>
       </a>
-      <a href="../patient-medical-record/MedicalRecord.html" class="flex flex-col items-center gap-gutter-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+      <a href="03-patient-medical-file-emergency.html" class="flex flex-col items-center gap-gutter-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
         <span class="material-symbols-outlined" aria-hidden="true">folder_shared</span>
         <span class="font-body text-label-sm" data-design-text-token="label-sm">ملفي</span>
       </a>

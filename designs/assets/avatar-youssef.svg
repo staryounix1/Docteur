@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="د. يوسف المنصوري">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#10b981"/>
+      <stop offset="1" stop-color="#0d9488"/>
+    </linearGradient>
+  </defs>
+  <circle cx="48" cy="48" r="48" fill="url(#bg)"/>
+  <circle cx="48" cy="37" r="14" fill="#ffffff" opacity="0.92"/>
+  <path d="M22 82c4-16 14-24 26-24s22 8 26 24z" fill="#ffffff" opacity="0.92"/>
+  <rect x="62" y="52" width="18" height="6" rx="3" fill="#ffffff" opacity="0.85" transform="rotate(-32 62 52)"/>
+  <circle cx="76" cy="44" r="6" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.85"/>
+</svg>
