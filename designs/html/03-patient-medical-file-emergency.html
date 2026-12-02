@@ -1,0 +1,267 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>المريض: الملف الطبي والبطاقة الطارئة — ShifaClinic</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#006A61',
+        'on-success': '#FFFFFF',
+        'warning': '#9A3412',
+        'on-warning': '#FFFFFF',
+        'info': '#2A14B4',
+        'on-info': '#FFFFFF',
+        'accent': '#0D9488',
+        'light-primary': '#2A14B4',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#4338CA',
+        'light-on-primary-container': '#C1BEFF',
+        'light-secondary': '#006A61',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#86F2E4',
+        'light-on-secondary-container': '#006F66',
+        'light-tertiary': '#692400',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#8F3400',
+        'light-on-tertiary-container': '#FFB393',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FCF8FF',
+        'light-on-background': '#1B1B23',
+        'light-surface': '#FCF8FF',
+        'light-surface-dim': '#DCD8E4',
+        'light-surface-bright': '#FCF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F6F2FE',
+        'light-surface-container': '#F0ECF8',
+        'light-surface-container-high': '#EAE6F3',
+        'light-surface-container-highest': '#E4E1ED',
+        'light-on-surface': '#1B1B23',
+        'light-surface-variant': '#E4E0F3',
+        'light-on-surface-variant': '#464554',
+        'light-outline': '#777586',
+        'light-outline-variant': '#C7C4D7',
+        'light-inverse-surface': '#302F39',
+        'light-inverse-on-surface': '#F3EFFB',
+        'light-inverse-primary': '#C3C0FF',
+        'dark-primary': '#C3C0FF',
+        'dark-on-primary': '#1F00A4',
+        'dark-primary-container': '#4338CA',
+        'dark-on-primary-container': '#C1BEFF',
+        'dark-secondary': '#6BD8CB',
+        'dark-on-secondary': '#003732',
+        'dark-secondary-container': '#29A195',
+        'dark-on-secondary-container': '#001D1A',
+        'dark-tertiary': '#FFB597',
+        'dark-on-tertiary': '#591D00',
+        'dark-tertiary-container': '#8F3400',
+        'dark-on-tertiary-container': '#FFB393',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#13121B',
+        'dark-on-background': '#E4E1ED',
+        'dark-surface': '#13121B',
+        'dark-surface-dim': '#13121B',
+        'dark-surface-bright': '#393842',
+        'dark-surface-container-lowest': '#0E0D15',
+        'dark-surface-container-low': '#1B1B23',
+        'dark-surface-container': '#1F1F27',
+        'dark-surface-container-high': '#2A2932',
+        'dark-surface-container-highest': '#35343D',
+        'dark-on-surface': '#E4E1ED',
+        'dark-surface-variant': '#464554',
+        'dark-on-surface-variant': '#C7C4D7',
+        'dark-outline': '#918FA0',
+        'dark-outline-variant': '#464554',
+        'dark-inverse-surface': '#E4E1ED',
+        'dark-inverse-on-surface': '#302F39',
+        'dark-inverse-primary': '#5148D7',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Cairo"', 'sans-serif'],
+        'headline': ['"Cairo"', 'sans-serif'],
+        'title': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'body': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'label': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '42px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700&amp;family=IBM+Plex+Mono:wght@500&amp;family=IBM+Plex+Sans+Arabic:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-[884px] max-w-[390px] mx-auto bg-light-surface dark:bg-dark-surface flex flex-col pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <header class="sticky top-0 z-30 bg-light-surface dark:bg-dark-surface border-b border-light-outline-variant dark:border-dark-outline-variant px-page-margin py-gutter-md flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <a href="../patient-home/PatientHome.html" aria-label="العودة" class="w-9 h-9 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_forward</span>
+        </a>
+        <h1 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">الملف الطبي والتشخيص</h1>
+      </div>
+      <button type="button" onclick="document.documentElement.classList.toggle(&#39;dark&#39;)" aria-label="تبديل الوضع الليلي" class="w-9 h-9 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low inline-flex items-center justify-center">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">dark_mode</span>
+      </button>
+    </header>
+
+    <main class="flex-1 px-page-margin pt-gutter-lg flex flex-col gap-gutter-xl">
+
+      <!-- Emergency Medical ID (Feature 9) -->
+      <section class="p-gutter-lg rounded-md bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-gutter-xs">
+            <span class="material-symbols-outlined" aria-hidden="true">emergency</span>
+            <h2 class="font-headline text-title-lg" data-design-text-token="title-lg">البطاقة الصحية الطارئة (Medical ID)</h2>
+          </div>
+          <span class="px-gutter-sm py-gutter-xs rounded bg-light-error text-light-on-error font-mono text-mono-md tabular-nums">O+</span>
+        </div>
+        <div class="grid grid-cols-2 gap-gutter-sm text-body-sm">
+          <div class="p-gutter-sm rounded bg-light-surface-container-lowest/80 dark:bg-dark-surface/60">
+            <span class="font-body text-label-sm block opacity-80" data-design-text-token="label-sm">الحساسية الدوائية</span>
+            <span class="font-body text-title-sm" data-design-text-token="title-sm">البنسلين (Pénicilline)</span>
+          </div>
+          <div class="p-gutter-sm rounded bg-light-surface-container-lowest/80 dark:bg-dark-surface/60">
+            <span class="font-body text-label-sm block opacity-80" data-design-text-token="label-sm">الأمراض المزمنة</span>
+            <span class="font-body text-title-sm" data-design-text-token="title-sm">ارتفاع ضغط الدم</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Temporary Share & Full Export Actions (Features 10 & 11) -->
+      <section class="grid grid-cols-2 gap-gutter-sm">
+        <button type="button" onclick="document.getElementById(&#39;share-link-box&#39;).classList.toggle(&#39;hidden&#39;)" class="p-gutter-md rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex flex-col items-center gap-gutter-xs text-center">
+          <span class="material-symbols-outlined" aria-hidden="true">share</span>
+          <span class="font-body text-label-md" data-design-text-token="label-md">مشاركة مؤقتة آمنة</span>
+        </button>
+        <button type="button" onclick="this.querySelector(&#39;span:last-child&#39;).textContent=&#39;جاري تصدير PDF...&#39;" class="p-gutter-md rounded-md bg-light-secondary dark:bg-dark-secondary text-light-on-secondary dark:text-dark-on-secondary flex flex-col items-center gap-gutter-xs text-center">
+          <span class="material-symbols-outlined" aria-hidden="true">summarize</span>
+          <span class="font-body text-label-md" data-design-text-token="label-md">تصدير التقرير الكامل</span>
+        </button>
+      </section>
+
+      <!-- Temporary Share Link Box (Feature 10) -->
+      <div id="share-link-box" class="p-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-xs">
+        <span class="font-body text-label-md text-light-primary dark:text-dark-primary" data-design-text-token="label-md">رابط مؤقت صالح لمدة 24 ساعة (3 مشاهدات)</span>
+        <div class="flex items-center justify-between gap-gutter-sm bg-light-surface-container-lowest dark:bg-dark-surface p-gutter-sm rounded border border-light-outline-variant">
+          <span class="font-mono text-mono-sm text-light-on-surface-variant truncate" dir="ltr">shifa.ma/s/8f92k-temp</span>
+          <button type="button" onclick="this.textContent=&#39;تم النسخ&#39;" class="px-gutter-sm py-gutter-xs rounded bg-light-primary text-light-on-primary font-body text-label-sm">نسخ</button>
+        </div>
+      </div>
+
+      <!-- Consultation History & Diagnosis (Feature 4) -->
+      <section class="flex flex-col gap-gutter-md">
+        <h2 class="font-headline text-headline-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-sm">سجل الزيارات والتشخيص</h2>
+        <article class="p-gutter-lg rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between">
+            <span class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">استشارة قلبية دورية</span>
+            <span class="font-mono text-mono-sm tabular-nums text-light-on-surface-variant">18 نونبر 2026</span>
+          </div>
+          <p class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-md">
+            <strong>التشخيص:</strong> استقرار في ضغط الدم (125/80). يُنصح بالاستمرار على Amlodipine 5mg وتقليل الملح.
+          </p>
+          <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">الطبيب: د. يوسف المنصوري</span>
+        </article>
+      </section>
+
+      <!-- Post-Visit Service Rating (Feature 12) -->
+      <section class="p-gutter-lg rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
+        <h2 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">تقييم جودة الخدمة بعد الزيارة</h2>
+        <p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">كيف كانت تجربتك في الاستقبال ووقت الانتظار؟</p>
+        <div class="flex items-center gap-gutter-sm py-gutter-xs" aria-label="تقييم من 1 إلى 5 نجوم">
+          <button type="button" class="text-warning"><span class="material-symbols-outlined text-headline-lg-mobile" style="font-variation-settings: &#39;FILL&#39; 1;">star</span></button>
+          <button type="button" class="text-warning"><span class="material-symbols-outlined text-headline-lg-mobile" style="font-variation-settings: &#39;FILL&#39; 1;">star</span></button>
+          <button type="button" class="text-warning"><span class="material-symbols-outlined text-headline-lg-mobile" style="font-variation-settings: &#39;FILL&#39; 1;">star</span></button>
+          <button type="button" class="text-warning"><span class="material-symbols-outlined text-headline-lg-mobile" style="font-variation-settings: &#39;FILL&#39; 1;">star</span></button>
+          <button type="button" class="text-light-outline"><span class="material-symbols-outlined text-headline-lg-mobile">star</span></button>
+        </div>
+        <button type="button" onclick="this.textContent=&#39;شكراً لتقييمك!&#39;" class="self-start px-gutter-md py-gutter-xs rounded bg-light-primary text-light-on-primary font-body text-label-md">إرسال التقييم</button>
+      </section>
+
+    </main>
+
+    <nav aria-label="التنقل الرئيسي للمريض" class="fixed bottom-0 inset-x-0 max-w-[390px] mx-auto z-30 bg-light-surface-container-lowest dark:bg-dark-surface-container-low border-t border-light-outline-variant dark:border-dark-outline-variant grid grid-cols-4 py-gutter-sm">
+      <a href="../patient-home/PatientHome.html" class="flex flex-col items-center gap-gutter-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+        <span class="material-symbols-outlined" aria-hidden="true">home</span>
+        <span class="font-body text-label-sm" data-design-text-token="label-sm">الرئيسية</span>
+      </a>
+      <a href="../patient-booking/BookAppointment.html" class="flex flex-col items-center gap-gutter-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+        <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>
+        <span class="font-body text-label-sm" data-design-text-token="label-sm">المواعيد</span>
+      </a>
+      <a href="../patient-prescriptions/PrescriptionsAndMeds.html" class="flex flex-col items-center gap-gutter-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+        <span class="material-symbols-outlined" aria-hidden="true">prescriptions</span>
+        <span class="font-body text-label-sm" data-design-text-token="label-sm">الوصفات</span>
+      </a>
+      <a href="MedicalRecord.html" class="flex flex-col items-center gap-gutter-xs text-light-primary dark:text-dark-primary">
+        <span class="material-symbols-outlined" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">folder_shared</span>
+        <span class="font-body text-label-sm" data-design-text-token="label-sm">ملفي</span>
+      </a>
+    </nav>
+  </div>
+
+
+</body></html>
