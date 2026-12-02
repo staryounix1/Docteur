@@ -38,6 +38,31 @@ designs/
 - **وصفات PDF + QR** موقّعة بـ HMAC-SHA256 لتحقق الصيدلي، وروابط مشاركة مؤقتة للملف الطبي.
 - **دور مباشر (Live Queue)** عبر WebSockets/SSE، وتكامل WhatsApp Business API للتذكيرات.
 
-## التالي
+## تطبيق الأندرويد (mobile/)
 
-تحويل هذه التصاميم إلى تطبيق فعلي (Next.js + Supabase) وفق المراحل في `docs/specification.md`.
+تطبيق أصلي بـ **React Native + Expo** (SDK 54) وليس صفحة ويب: 11 شاشة تعمل، تنقّل حقيقي، حفظ محلي للبيانات، عربية RTL وفرنسية، ووضع ليلي.
+
+```
+mobile/
+  App.tsx                 الموجّه وحاجز الأخطاء الخلفي
+  src/store.tsx           حالة العيادة + الحفظ على الجهاز (AsyncStorage)
+  src/screens/            11 شاشة
+  src/components.tsx      نظام التصميم (Material 3)
+  src/supabase.ts         عميل REST للمصادقة والقراءة/الكتابة
+  android/                مشروع Gradle (يُعاد توليده بـ npx expo prebuild)
+supabase/
+  migrations/0001_schema.sql   الجداول والفهارس
+  migrations/0002_rls.sql      سياسات RLS لكل دور
+  seed.sql                     بيانات أولية
+```
+
+بناء APK محليًا:
+
+```bash
+cd mobile
+npm install
+export SUPABASE_URL=... SUPABASE_PUBLISHABLE_KEY_3=...
+npx expo prebuild --platform android
+cd android && ./gradlew assembleRelease
+# الملف: android/app/build/outputs/apk/release/app-release.apk
+```
