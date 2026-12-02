@@ -7,7 +7,7 @@ import { font, radius, space } from '../theme';
 import { BottomTabs } from '../nav';
 
 export function DoctorHomeScreen() {
-  const { pal, t, back, data, go, setAppointmentStatus, dark, toggleDark, setRole } = useStore();
+  const { pal, t, back, data, go, setAppointmentStatus, dark, toggleDark } = useStore();
   const [tab, setTab] = useState<'today' | 'week'>('today');
   const today = data.appointments.filter((a) => a.date === '2026-12-03' || a.status === 'waiting' || a.status === 'in_progress');
   const revenue = data.invoices.filter((i) => i.status === 'paid').reduce((s, i) => s + i.amount, 0);
@@ -103,12 +103,6 @@ export function DoctorHomeScreen() {
           </Card>
         ))}
 
-        <Card onPress={() => { setRole('receptionist'); go('reception'); }}>
-          <Row justify="space-between">
-            <Txt size={font.small} color={pal.textVariant}>الانتقال إلى واجهة الاستقبال</Txt>
-            <Ionicons name="people-outline" size={18} color={pal.primary} />
-          </Row>
-        </Card>
       </Screen>
       <BottomTabs role="doctor" active="doctor-home" />
     </View>

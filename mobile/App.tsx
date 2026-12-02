@@ -14,6 +14,7 @@ import { FinanceScreen } from './src/screens/finance';
 import { ReceptionScreen } from './src/screens/reception';
 import { FollowUpScreen } from './src/screens/followup';
 import { SecurityScreen } from './src/screens/security';
+import { LoginScreen } from './src/screens/login';
 
 function Router() {
   const { route, ready, back, dark, pal } = useStore();
@@ -40,6 +41,7 @@ function Router() {
     reception: ReceptionScreen,
     followup: FollowUpScreen,
     security: SecurityScreen,
+    login: LoginScreen,
   };
 
   const Current = screens[route.screen] ?? PatientHomeScreen;

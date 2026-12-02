@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { AppBar, Avatar, Bar, Btn, Card, Chip, Divider, HeroHeader, Row, Screen, Tag, Txt } from '../components';
+import { AppBar, Avatar, Bar, Btn, Card, Divider, HeroHeader, Row, Screen, Tag, Txt } from '../components';
 import { useStore } from '../store';
 import { font, radius, space } from '../theme';
 import { BottomTabs } from '../nav';
 
 export function PatientHeader({ title, subtitle }: { title: string; subtitle: string }) {
-  const { pal, lang, setLang, dark, toggleDark, dir } = useStore();
+  const { pal, lang, setLang, dark, toggleDark, dir, go, session } = useStore();
   return (
     <View style={{ flexDirection: dir, alignItems: 'center', gap: 10, paddingHorizontal: space.lg, paddingVertical: 10 }}>
       <Avatar name="نادية بنعلي" />
@@ -28,12 +28,15 @@ export function PatientHeader({ title, subtitle }: { title: string; subtitle: st
       <Pressable onPress={toggleDark} hitSlop={10} style={{ padding: 4 }}>
         <Ionicons name={dark ? 'sunny-outline' : 'moon-outline'} size={20} color={pal.textVariant} />
       </Pressable>
+      <Pressable onPress={() => go('login')} hitSlop={10} style={{ padding: 4 }}>
+        <Ionicons name={session ? 'shield-checkmark' : 'lock-closed-outline'} size={20} color={session ? pal.primary : pal.textVariant} />
+      </Pressable>
     </View>
   );
 }
 
 export function PatientHomeScreen() {
-  const { pal, t, data, go, queueFor, myNextAppointment, setAppointmentStatus, setRole } = useStore();
+  const { pal, t, data, go, queueFor, myNextAppointment, setAppointmentStatus } = useStore();
   const { entry, ahead } = queueFor('p-nadia');
   const next = myNextAppointment();
   const [doseTaken, setDoseTaken] = useState(false);
@@ -139,12 +142,6 @@ export function PatientHomeScreen() {
           ))}
         </Row>
 
-        <Card onPress={() => { setRole('doctor'); go('doctor-home'); }} style={{ marginTop: space.sm }}>
-          <Row justify="space-between">
-            <Txt size={font.small} color={pal.textVariant}>تبديل الدور للتجربة</Txt>
-            <Chip label="دخول الطبيب" onPress={() => { setRole('doctor'); go('doctor-home'); }} />
-          </Row>
-        </Card>
       </Screen>
       <BottomTabs role="patient" active="patient-home" />
     </View>

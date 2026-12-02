@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useStore } from './store';
 import { Txt } from './components';
-import { font, radius, space } from './theme';
+import { font, radius } from './theme';
 
 type Item = { screen: string; label: string; icon: keyof typeof Ionicons.glyphMap };
 
@@ -26,13 +26,12 @@ const doctor: Item[] = [
 
 const reception: Item[] = [
   { screen: 'reception', label: 'الاستقبال', icon: 'people-outline' },
-  { screen: 'doctor-home', label: 'لوحة الطبيب', icon: 'grid-outline' },
   { screen: 'followup', label: 'المتابعة', icon: 'chatbubbles-outline' },
   { screen: 'security', label: 'الأمان', icon: 'shield-checkmark-outline' },
 ];
 
 export function BottomTabs({ role, active }: { role: 'patient' | 'doctor' | 'receptionist'; active: string }) {
-  const { pal, t, go, setRole } = useStore();
+  const { pal, t, go } = useStore();
   const insets = useSafeAreaInsets();
   const items = role === 'patient' ? patient : role === 'doctor' ? doctor : reception;
 
@@ -46,11 +45,7 @@ export function BottomTabs({ role, active }: { role: 'patient' | 'doctor' | 'rec
         return (
           <Pressable
             key={it.screen}
-            onPress={() => {
-              if (it.screen === 'doctor-home') setRole('doctor');
-              if (it.screen === 'reception') setRole('receptionist');
-              go(it.screen);
-            }}
+            onPress={() => go(it.screen)}
             style={{ flex: 1, alignItems: 'center', gap: 2, paddingVertical: 4 }}
           >
             <View style={{
@@ -63,27 +58,6 @@ export function BottomTabs({ role, active }: { role: 'patient' | 'doctor' | 'rec
           </Pressable>
         );
       })}
-    </View>
-  );
-}
-
-export function RoleSwitch() {
-  const { role, setRole, go, pal, t } = useStore();
-  const roles: { key: 'patient' | 'doctor' | 'receptionist'; label: string; screen: string }[] = [
-    { key: 'patient', label: 'مريض', screen: 'patient-home' },
-    { key: 'doctor', label: 'طبيب', screen: 'doctor-home' },
-    { key: 'receptionist', label: 'استقبال', screen: 'reception' },
-  ];
-  return (
-    <View style={{ flexDirection: 'row', gap: 6, padding: space.sm }}>
-      {roles.map((r) => (
-        <Pressable key={r.key} onPress={() => { setRole(r.key); go(r.screen); }} style={{
-          flex: 1, paddingVertical: 8, borderRadius: radius.md, alignItems: 'center',
-          backgroundColor: role === r.key ? pal.primary : pal.surfaceLow,
-        }}>
-          <Txt size={font.small} weight="600" color={role === r.key ? pal.onPrimary : pal.textVariant}>{t(r.label)}</Txt>
-        </Pressable>
-      ))}
     </View>
   );
 }

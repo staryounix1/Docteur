@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { demo, DOCTOR_ID, DOCTOR_NAME, type ClinicData, type PrescriptionItem, type Role } from './data';
+import { findAccount, homeFor, type Session } from './auth';
 import { dark as darkPalette, light as lightPalette, type Palette } from './theme';
 import { translate, type Lang } from './i18n';
 
@@ -22,7 +23,9 @@ function nowStamp() {
 type Ctx = {
   lang: Lang; setLang: (l: Lang) => void; t: (ar: string) => string;
   dark: boolean; toggleDark: () => void; pal: Palette; dir: 'row' | 'row-reverse';
-  role: Role; setRole: (r: Role) => void;
+  role: Role; session: Session | null;
+  login: (email: string, password: string) => boolean;
+  logout: () => void;
   data: ClinicData; ready: boolean;
   route: Route; go: (screen: string, params?: Record<string, any>) => void; back: () => void;
   patientId: string; doctorName: string;
@@ -51,6 +54,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [lang, setLangState] = useState<Lang>('ar');
   const [dark, setDark] = useState(false);
   const [role, setRole] = useState<Role>('patient');
+  const [session, setSession] = useState<Session | null>(null);
   const [data, setData] = useState<ClinicData>(demo);
   const [ready, setReady] = useState(false);
   const [stack, setStack] = useState<Route[]>([{ screen: 'patient-home' }]);
@@ -68,7 +72,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           const prefs = JSON.parse(rawPrefs);
           if (prefs.lang) setLangState(prefs.lang);
           if (typeof prefs.dark === 'boolean') setDark(prefs.dark);
-          if (prefs.role) setRole(prefs.role);
+          if (prefs.session?.role) {
+            const restored = prefs.session as Session;
+            setSession(restored);
+            setRole(restored.role);
+            setStack([{ screen: homeFor(restored.role) }]);
+          }
         }
       } catch {
         // أول تشغيل: البيانات التجريبية
@@ -83,10 +92,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(() => {
       AsyncStorage.setItem(DATA_KEY, JSON.stringify(data)).catch(() => {});
-      AsyncStorage.setItem(PREFS_KEY, JSON.stringify({ lang, dark, role })).catch(() => {});
+      AsyncStorage.setItem(PREFS_KEY, JSON.stringify({ lang, dark, session })).catch(() => {});
     }, 250);
     return () => clearTimeout(saveTimer.current);
-  }, [data, lang, dark, role, ready]);
+  }, [data, lang, dark, session, ready]);
 
   const pal = dark ? darkPalette : lightPalette;
   const t = useCallback((ar: string) => translate(ar, lang), [lang]);
@@ -97,12 +106,40 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, []);
   const back = useCallback(() => setStack((s) => (s.length > 1 ? s.slice(0, -1) : s)), []);
 
+  const login = useCallback((email: string, password: string) => {
+    const account = findAccount(email, password);
+    if (!account) return false;
+    const next: Session = { email: account.email, role: account.role, name: account.name };
+    setSession(next);
+    setRole(account.role);
+    setStack([{ screen: account.home }]);
+    setData((d) => ({
+      ...d,
+      audit: [{ id: uid('au'), actor: account.name, role: account.role, action: 'تسجيل الدخول', target: account.email, at: nowStamp() }, ...d.audit],
+    }));
+    return true;
+  }, []);
+
+  const logout = useCallback(() => {
+    const current = session;
+    setSession(null);
+    setRole('patient');
+    setStack([{ screen: 'patient-home' }]);
+    if (current) {
+      setData((d) => ({
+        ...d,
+        audit: [{ id: uid('au'), actor: current.name, role: current.role, action: 'تسجيل الخروج', target: current.email, at: nowStamp() }, ...d.audit],
+      }));
+    }
+  }, [session]);
+
+
   const logAudit = useCallback((action: string, target: string) => {
     setData((d) => ({
       ...d,
-      audit: [{ id: uid('au'), actor: role === 'doctor' ? DOCTOR_NAME : role === 'patient' ? 'نادية بنعلي' : 'سلمى الإدريسي', role, action, target, at: nowStamp() }, ...d.audit],
+      audit: [{ id: uid('au'), actor: session?.name ?? (role === 'doctor' ? DOCTOR_NAME : role === 'patient' ? 'نادية بنعلي' : 'سلمى الإدريسي'), role, action, target, at: nowStamp() }, ...d.audit],
     }));
-  }, [role]);
+  }, [role, session]);
 
   const queueFor = useCallback((patientId: string) => {
     const entry = data.queue.find((q) => q.patientId === patientId && (q.status === 'waiting' || q.status === 'serving'));
@@ -266,13 +303,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo<Ctx>(() => ({
     lang, setLang, t, dark, toggleDark, pal, dir: lang === 'ar' ? 'row-reverse' : 'row',
-    role, setRole, data, ready, route, go, back,
+    role, session, login, logout, data, ready, route, go, back,
     patientId: 'p-nadia', doctorName: DOCTOR_NAME,
     queueFor, myNextAppointment,
     bookAppointment, setAppointmentStatus, checkIn, callNext, skipEntry, finishEntry,
     saveConsultation, requestRefill, addLab, payInvoice, restock, sendMessage,
     sharePrescription, addPatient, logAudit,
-  }), [lang, setLang, t, dark, toggleDark, pal, role, data, ready, route, go, back, queueFor, myNextAppointment,
+  }), [lang, setLang, t, dark, toggleDark, pal, role, session, login, logout, data, ready, route, go, back, queueFor, myNextAppointment,
     bookAppointment, setAppointmentStatus, checkIn, callNext, skipEntry, finishEntry, saveConsultation,
     requestRefill, addLab, payInvoice, restock, sendMessage, sharePrescription, addPatient, logAudit]);
 

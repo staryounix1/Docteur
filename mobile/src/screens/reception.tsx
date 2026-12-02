@@ -4,10 +4,10 @@ import { Ionicons } from '@expo/vector-icons';
 import { AppBar, Btn, Card, Chip, Divider, Field, Row, Screen, Stat, Tag, Txt } from '../components';
 import { useStore } from '../store';
 import { font, radius, space } from '../theme';
-import { BottomTabs, RoleSwitch } from '../nav';
+import { BottomTabs } from '../nav';
 
 export function ReceptionScreen() {
-  const { pal, t, back, data, callNext, skipEntry, checkIn, finishEntry, addPatient } = useStore();
+  const { pal, t, back, data, callNext, skipEntry, checkIn, finishEntry, addPatient, session } = useStore();
   const [walkIn, setWalkIn] = useState(false);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -21,10 +21,8 @@ export function ReceptionScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: pal.bg }}>
-      <AppBar title={t('واجهة الاستقبال')} subtitle={t('تنظيم الدور')} onBack={back} right={<Tag label="سلمى" tone="purple" />} />
+      <AppBar title={t('واجهة الاستقبال')} subtitle={t('تنظيم الدور')} onBack={back} right={<Tag label={session?.name?.replace('د. ', '').split(' ')[0] ?? 'سلمى'} tone="purple" />} />
       <Screen>
-        <RoleSwitch />
-
         <Row gap={space.sm}>
           <Card style={{ flex: 1 }}><Stat value={`${waiting.length}`} label="في الانتظار" icon="people-outline" tone={pal.warning} /></Card>
           <Card style={{ flex: 1 }}><Stat value={`#${serving?.number ?? '—'}`} label={t('يُفحص الآن')} icon="medical-outline" tone={pal.secondary} /></Card>

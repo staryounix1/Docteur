@@ -5,10 +5,10 @@ import { AppBar, Btn, Card, Divider, Row, Screen, Segment, Tag, Toggle, Txt } fr
 import { useStore } from '../store';
 import { APP_VERSION } from '../config';
 import { font, radius, space } from '../theme';
-import { BottomTabs, RoleSwitch } from '../nav';
+import { BottomTabs } from '../nav';
 
 export function SecurityScreen() {
-  const { pal, t, back, data, lang, setLang, dark, toggleDark, logAudit } = useStore();
+  const { pal, t, back, data, lang, setLang, dark, toggleDark, session, logout, logAudit } = useStore();
   const [shareOn, setShareOn] = useState(true);
   const [biometric, setBiometric] = useState(true);
   const [notify, setNotify] = useState(true);
@@ -17,8 +17,6 @@ export function SecurityScreen() {
     <View style={{ flex: 1, backgroundColor: pal.bg }}>
       <AppBar title={t('الأمان والإعدادات')} onBack={back} right={<Ionicons name="shield-checkmark-outline" size={22} color={pal.secondary} />} />
       <Screen>
-        <RoleSwitch />
-
         <Card>
           <Row justify="space-between">
             <Row gap={8}>
@@ -98,18 +96,28 @@ export function SecurityScreen() {
           </View>
         </Card>
 
+        <Card>
+          <Txt size={font.body} weight="700">{t('الحساب الحالي')}</Txt>
+          <Txt size={font.small} color={pal.textVariant} style={{ marginTop: 6 }}>
+            {session ? `${session.name} • ${session.email}` : t('لا توجد جلسة طاقم على هذا الهاتف')}
+          </Txt>
+          <Row gap={6} style={{ marginTop: 8 }}>
+            <Tag label={session?.role === 'doctor' ? t('طبيب') : session ? t('سكرتيرة') : t('زائر')} tone={session ? 'purple' : 'neutral'} />
+          </Row>
+        </Card>
+
         <Btn
           label={t('تسجيل الخروج')}
           kind="ghost"
           icon="log-out-outline"
-          onPress={() => Alert.alert('تسجيل الخروج', 'سيتم مسح الجلسة من هذا الجهاز فقط.', [{ text: t('إلغاء') }, { text: t('تأكيد'), onPress: () => logAudit('تسجيل الخروج', 'الجهاز') }])}
+          onPress={() => Alert.alert('تسجيل الخروج', 'سيتم مسح الجلسة من هذا الجهاز فقط.', [{ text: t('إلغاء') }, { text: t('تأكيد'), onPress: logout }])}
         />
 
         <Txt size={font.tiny} color={pal.textVariant} center style={{ marginVertical: space.md }}>
           ShifaClinic • الإصدار {APP_VERSION} • ma.shifaclinic.app
         </Txt>
       </Screen>
-      <BottomTabs role="doctor" active="security" />
+      <BottomTabs role={session?.role ?? 'doctor'} active="security" />
     </View>
   );
 }
