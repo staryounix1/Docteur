@@ -3,7 +3,7 @@ import type { ExpoConfig } from 'expo/config';
 const config: ExpoConfig = {
   name: 'شفاء كلينيك',
   slug: 'shifaclinic',
-  version: '1.0.1',
+  version: '1.0.2',
   orientation: 'portrait',
   scheme: 'shifaclinic',
   userInterfaceStyle: 'automatic',
@@ -16,7 +16,7 @@ const config: ExpoConfig = {
   },
   android: {
     package: 'ma.shifaclinic.app',
-    versionCode: 2,
+    versionCode: 3,
     adaptiveIcon: {
       foregroundImage: './assets/adaptive-icon.png',
       backgroundColor: '#2A14B4',

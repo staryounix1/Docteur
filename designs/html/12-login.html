@@ -1,0 +1,331 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تسجيل الدخول وإنشاء حساب — ShifaClinic</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#006A61',
+        'on-success': '#FFFFFF',
+        'warning': '#9A3412',
+        'on-warning': '#FFFFFF',
+        'info': '#2A14B4',
+        'on-info': '#FFFFFF',
+        'accent': '#0D9488',
+        'light-primary': '#2A14B4',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#4338CA',
+        'light-on-primary-container': '#C1BEFF',
+        'light-secondary': '#006A61',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#86F2E4',
+        'light-on-secondary-container': '#006F66',
+        'light-tertiary': '#692400',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#8F3400',
+        'light-on-tertiary-container': '#FFB393',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FCF8FF',
+        'light-on-background': '#1B1B23',
+        'light-surface': '#FCF8FF',
+        'light-surface-dim': '#DCD8E4',
+        'light-surface-bright': '#FCF8FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F6F2FE',
+        'light-surface-container': '#F0ECF8',
+        'light-surface-container-high': '#EAE6F3',
+        'light-surface-container-highest': '#E4E1ED',
+        'light-on-surface': '#1B1B23',
+        'light-surface-variant': '#E4E0F3',
+        'light-on-surface-variant': '#464554',
+        'light-outline': '#777586',
+        'light-outline-variant': '#C7C4D7',
+        'light-inverse-surface': '#302F39',
+        'light-inverse-on-surface': '#F3EFFB',
+        'light-inverse-primary': '#C3C0FF',
+        'dark-primary': '#C3C0FF',
+        'dark-on-primary': '#1F00A4',
+        'dark-primary-container': '#4338CA',
+        'dark-on-primary-container': '#C1BEFF',
+        'dark-secondary': '#6BD8CB',
+        'dark-on-secondary': '#003732',
+        'dark-secondary-container': '#29A195',
+        'dark-on-secondary-container': '#001D1A',
+        'dark-tertiary': '#FFB597',
+        'dark-on-tertiary': '#591D00',
+        'dark-tertiary-container': '#8F3400',
+        'dark-on-tertiary-container': '#FFB393',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#13121B',
+        'dark-on-background': '#E4E1ED',
+        'dark-surface': '#13121B',
+        'dark-surface-dim': '#13121B',
+        'dark-surface-bright': '#393842',
+        'dark-surface-container-lowest': '#0E0D15',
+        'dark-surface-container-low': '#1B1B23',
+        'dark-surface-container': '#1F1F27',
+        'dark-surface-container-high': '#2A2932',
+        'dark-surface-container-highest': '#35343D',
+        'dark-on-surface': '#E4E1ED',
+        'dark-surface-variant': '#464554',
+        'dark-on-surface-variant': '#C7C4D7',
+        'dark-outline': '#918FA0',
+        'dark-outline-variant': '#464554',
+        'dark-inverse-surface': '#E4E1ED',
+        'dark-inverse-on-surface': '#302F39',
+        'dark-inverse-primary': '#5148D7',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '24px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Cairo"', 'sans-serif'],
+        'headline': ['"Cairo"', 'sans-serif'],
+        'title': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'body': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'label': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'mono': ['"IBM Plex Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '42px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700&amp;family=IBM+Plex+Mono:wght@500&amp;family=IBM+Plex+Sans+Arabic:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased overflow-x-hidden">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-light-surface dark:bg-dark-surface flex flex-col justify-between px-page-margin py-gutter-lg overflow-x-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Top Brand & Utility Bar -->
+    <header class="flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-10 h-10 rounded-md bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary flex items-center justify-center">
+          <span class="material-symbols-outlined text-headline-md" aria-hidden="true">local_hospital</span>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">شفاء كلينيك</span>
+          <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">ShifaClinic</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-gutter-xs">
+        <button type="button" onclick="toggleLang()" id="lang-btn" class="px-gutter-sm py-gutter-xs rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low font-mono text-mono-sm text-light-primary dark:text-dark-primary">FR</button>
+        <button type="button" onclick="document.documentElement.classList.toggle(&#39;dark&#39;)" aria-label="تبديل الوضع الليلي" class="w-9 h-9 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">dark_mode</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Centered Auth Card -->
+    <main class="my-auto py-gutter-lg flex flex-col gap-gutter-lg">
+      <div class="flex flex-col gap-gutter-xs text-center">
+        <h1 id="auth-heading" class="font-headline text-headline-lg-mobile text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-lg-mobile">مرحباً بك في عيادتك الرقمية</h1>
+        <p id="auth-sub" class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">سجّل دخولك لمتابعة مواعيدك وملفك الطبي بأمان</p>
+      </div>
+
+      <section class="p-gutter-lg rounded-md bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-lg">
+
+        <!-- Login / Register Tabs -->
+        <div role="tablist" aria-label="تسجيل الدخول أو إنشاء حساب" class="grid grid-cols-2 gap-gutter-xs p-gutter-xs rounded bg-light-surface-container dark:bg-dark-surface-container">
+          <button type="button" role="tab" aria-selected="true" id="tab-login" onclick="switchAuthTab(&#39;login&#39;)" class="py-gutter-sm rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-primary dark:text-dark-primary font-body text-label-lg">تسجيل الدخول</button>
+          <button type="button" role="tab" aria-selected="false" id="tab-register" onclick="switchAuthTab(&#39;register&#39;)" class="py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant font-body text-label-lg">حساب جديد</button>
+        </div>
+
+        <!-- Login Form Panel -->
+        <form id="panel-login" class="flex flex-col gap-gutter-md" onsubmit="handleLogin(event)">
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-body text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">رقم الهاتف أو البريد الإلكتروني</span>
+            <input id="login-identifier" type="text" placeholder="06 12 34 56 78 أو email@domain.com" class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface px-gutter-md py-gutter-sm font-body text-body-md">
+          </label>
+
+          <label class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-body text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">كلمة المرور</span>
+              <a href="#reset" class="font-body text-label-sm text-light-primary dark:text-dark-primary">نسيت كلمة المرور؟</a>
+            </div>
+            <div class="relative flex items-center">
+              <input id="login-pass" type="password" placeholder="••••••••" class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface pl-10 pr-gutter-md py-gutter-sm font-body text-body-md">
+              <button type="button" onclick="togglePass(&#39;login-pass&#39;, this)" aria-label="إظهار كلمة المرور" class="absolute left-gutter-sm text-light-on-surface-variant">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">visibility</span>
+              </button>
+            </div>
+          </label>
+
+          <button type="submit" class="w-full text-center py-gutter-md px-gutter-lg rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-body text-label-lg">
+            تسجيل الدخول
+          </button>
+        </form>
+
+        <!-- Register Form Panel (Hidden by default) -->
+        <form id="panel-register" class="hidden flex-col gap-gutter-md" onsubmit="return false;">
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-body text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">الاسم الكامل</span>
+            <input type="text" placeholder="مثال: نادية بنعلي" class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface px-gutter-md py-gutter-sm font-body text-body-md">
+          </label>
+
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-body text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">رقم الهاتف (واتساب)</span>
+            <input type="tel" placeholder="06 12 34 56 78" class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface px-gutter-md py-gutter-sm font-body text-body-md">
+          </label>
+
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-body text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">البريد الإلكتروني</span>
+            <input type="email" placeholder="nadia@example.com" class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface px-gutter-md py-gutter-sm font-body text-body-md">
+          </label>
+
+          <label class="flex flex-col gap-gutter-xs">
+            <span class="font-body text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">إنشاء كلمة مرور</span>
+            <input type="password" placeholder="8 أحرف على الأقل" class="w-full rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface dark:bg-dark-surface px-gutter-md py-gutter-sm font-body text-body-md">
+          </label>
+
+          <a href="01-patient-home-live-queue.html" class="w-full text-center py-gutter-md px-gutter-lg rounded bg-light-secondary dark:bg-dark-secondary text-light-on-secondary dark:text-dark-on-secondary font-body text-label-lg">
+            إنشاء حساب جديد
+          </a>
+        </form>
+
+        <!-- Divider -->
+        <div class="flex items-center gap-gutter-sm">
+          <div class="flex-1 h-px bg-light-outline-variant dark:bg-dark-outline-variant"></div>
+          <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-sm">أو المتابعة عبر</span>
+          <div class="flex-1 h-px bg-light-outline-variant dark:bg-dark-outline-variant"></div>
+        </div>
+
+        <!-- Social Login Buttons: Google & Facebook -->
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <button type="button" onclick="this.querySelector(&#39;span:last-child&#39;).textContent=&#39;جاري الربط...&#39;" class="py-gutter-sm px-gutter-md rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container flex items-center justify-center gap-gutter-sm hover:bg-light-surface-container-low">
+            <!-- Google SVG -->
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"></path>
+              <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"></path>
+              <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"></path>
+              <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"></path>
+            </svg>
+            <span class="font-body text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">غوغل</span>
+          </button>
+
+          <button type="button" onclick="this.querySelector(&#39;span:last-child&#39;).textContent=&#39;جاري الربط...&#39;" class="py-gutter-sm px-gutter-md rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container flex items-center justify-center gap-gutter-sm hover:bg-light-surface-container-low">
+            <!-- Facebook SVG -->
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#1877F2" d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"></path>
+            </svg>
+            <span class="font-body text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">فيسبوك</span>
+          </button>
+        </div>
+
+      </section>
+    </main>
+
+    <!-- Security Footer -->
+    <footer class="flex items-center justify-center gap-gutter-xs text-light-on-surface-variant dark:text-dark-on-surface-variant">
+      <span class="material-symbols-outlined text-title-md text-light-secondary dark:text-dark-secondary" aria-hidden="true">verified_user</span>
+      <span class="font-body text-body-sm" data-design-text-token="body-sm">بياناتك الطبية محمية بتشفير AES-256</span>
+    </footer>
+
+  </div>
+  <script>
+    function switchAuthTab(mode) {
+      const loginTab = document.getElementById('tab-login');
+      const regTab = document.getElementById('tab-register');
+      const loginPanel = document.getElementById('panel-login');
+      const regPanel = document.getElementById('panel-register');
+      if (mode === 'login') {
+        loginTab.className = 'py-gutter-sm rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-primary dark:text-dark-primary font-body text-label-lg';
+        regTab.className = 'py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant font-body text-label-lg';
+        loginPanel.classList.remove('hidden');
+        loginPanel.classList.add('flex');
+        regPanel.classList.add('hidden');
+        regPanel.classList.remove('flex');
+      } else {
+        regTab.className = 'py-gutter-sm rounded bg-light-surface-container-lowest dark:bg-dark-surface-container-high text-light-primary dark:text-dark-primary font-body text-label-lg';
+        loginTab.className = 'py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant font-body text-label-lg';
+        regPanel.classList.remove('hidden');
+        regPanel.classList.add('flex');
+        loginPanel.classList.add('hidden');
+        loginPanel.classList.remove('flex');
+      }
+    }
+    function handleLogin(e) {
+      e.preventDefault();
+      const idVal = (document.getElementById('login-identifier')?.value || '').trim().toLowerCase();
+      if (idVal === 'doctor@shifaclinic.ma' || idVal.includes('doctor')) {
+        window.location.href = '06-doctor-dashboard-schedule.html';
+      } else if (idVal === 'secretary@shifaclinic.ma' || idVal.includes('secretary') || idVal.includes('reception')) {
+        window.location.href = '09-reception-desk-queue.html';
+      } else {
+        window.location.href = '01-patient-home-live-queue.html';
+      }
+    }
+    function togglePass(id, btn) {
+      const inp = document.getElementById(id);
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+    let isFr = false;
+    function toggleLang() {
+      isFr = !isFr;
+      document.getElementById('lang-btn').textContent = isFr ? 'AR' : 'FR';
+      document.getElementById('auth-heading').textContent = isFr ? 'Bienvenue sur ShifaClinic' : 'مرحباً بك في عيادتك الرقمية';
+      document.getElementById('auth-sub').textContent = isFr ? 'Connectez-vous pour gérer vos rendez-vous' : 'سجّل دخولك لمتابعة مواعيدك وملفك الطبي بأمان';
+    }
+  </script>
+
+
+</body></html>
