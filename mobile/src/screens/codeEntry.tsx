@@ -12,19 +12,28 @@ export function CodeEntryCard({ onStaff }: { onStaff: () => void }) {
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [help, setHelp] = useState(false);
+  const [busy, setBusy] = useState(false);
   const complete = normalizeCode(code).length === CODE_LENGTH;
 
-  const submit = () => {
+  const submit = async () => {
+    if (busy) return;
     if (!complete) {
       setError(t('الشيفرة تتكون من 8 خانات، مثل K7QM-4T9R.'));
       return;
     }
-    if (!loginWithCode(code)) {
-      setError(t('هذه الشيفرة غير معروفة. تحقق منها أو اطلب شيفرة جديدة من استقبال العيادة.'));
-      return;
+    setBusy(true);
+    try {
+      if (!(await loginWithCode(code))) {
+        setError(t('هذه الشيفرة غير معروفة. تحقق منها أو اطلب شيفرة جديدة من استقبال العيادة.'));
+        return;
+      }
+      setError(null);
+      setCode('');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t('تعذّر الاتصال بالخادم. تحقّق من الشبكة.'));
+    } finally {
+      setBusy(false);
     }
-    setError(null);
-    setCode('');
   };
 
   return (
@@ -68,7 +77,7 @@ export function CodeEntryCard({ onStaff }: { onStaff: () => void }) {
         </Row>
       ) : null}
 
-      <Pressable onPress={submit} disabled={!complete} style={{
+      <Pressable onPress={submit} disabled={!complete || busy} style={{
         backgroundColor: pal.primary, borderRadius: radius.sm, paddingVertical: 14, alignItems: 'center',
         opacity: complete ? 1 : 0.45,
       }}>

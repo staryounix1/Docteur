@@ -26,7 +26,7 @@ const config: ExpoConfig = {
   },
   plugins: ['expo-secure-store'],
   extra: {
-    supabaseUrl: process.env.SUPABASE_URL ?? '',
+    supabaseUrl: process.env.SUPABASE_URL ?? 'https://vzjxxpeidtytthbyjrcq.supabase.co',
     supabaseAnonKey: process.env.SUPABASE_PUBLISHABLE_KEY_3 ?? '',
   },
 };

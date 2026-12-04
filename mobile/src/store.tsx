@@ -1,8 +1,21 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { demo, DOCTOR_ID, DOCTOR_NAME, type ClinicData, type PrescriptionItem, type Role } from './data';
-import { findAccount, homeFor, type Session } from './auth';
-import { findPatientByCode, generateAccessCode } from './access';
+import { demo, DOCTOR_ID, DOCTOR_NAME, normalizeClinicData, type ClinicData, type PrescriptionItem, type Role } from './data';
+import { findStaffAccount, homeFor, type Session } from './auth';
+import { findPatientByCode, generateAccessCode, normalizeCode } from './access';
+import {
+  clearSession as clearCloudSession,
+  loadSession as loadCloudSession,
+  patientLoad,
+  patientSave,
+  refreshSession,
+  sessionExpired,
+  signIn as cloudSignIn,
+  staffLoad,
+  staffSave,
+  supabaseConfigured,
+  type CloudSession,
+} from './supabase';
 import { dark as darkPalette, light as lightPalette, type Palette } from './theme';
 import { translate, type Lang } from './i18n';
 
@@ -25,8 +38,8 @@ type Ctx = {
   lang: Lang; setLang: (l: Lang) => void; t: (ar: string) => string;
   dark: boolean; toggleDark: () => void; pal: Palette; dir: 'row' | 'row-reverse';
   role: Role; session: Session | null;
-  login: (email: string, password: string) => boolean;
-  loginWithCode: (code: string) => boolean;
+  login: (email: string, password: string) => Promise<boolean>;
+  loginWithCode: (code: string) => Promise<boolean>;
   logout: () => void;
   data: ClinicData; ready: boolean;
   route: Route; go: (screen: string, params?: Record<string, any>) => void; back: () => void;
@@ -62,6 +75,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
   const [stack, setStack] = useState<Route[]>([{ screen: 'login' }]);
   const saveTimer = useRef<any>(null);
+  const pushTimer = useRef<any>(null);
+  const suppressPush = useRef(false);
+  const dataRef = useRef(data);
+  dataRef.current = data;
+  const [cloud, setCloud] = useState<CloudSession | null>(null);
+  const [patientCode, setPatientCode] = useState<string | null>(null);
+  const cloudRef = useRef<CloudSession | null>(null);
+  cloudRef.current = cloud;
 
   useEffect(() => {
     (async () => {
@@ -80,6 +101,20 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             setSession(restored);
             setRole(restored.role);
             setStack([{ screen: homeFor(restored.role) }]);
+            if (supabaseConfigured && restored.role !== 'patient') {
+              const stored = await loadCloudSession();
+              if (stored) {
+                try {
+                  const token = sessionExpired(stored) ? await refreshSession(stored) : stored;
+                  setCloud(token);
+                  const doc = normalizeClinicData(await staffLoad(token.accessToken));
+                  suppressPush.current = true;
+                  setData(doc);
+                } catch {
+                  setCloud(stored);
+                }
+              }
+            }
           }
         }
       } catch {
@@ -100,6 +135,45 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     return () => clearTimeout(saveTimer.current);
   }, [data, lang, dark, session, ready]);
 
+  // مزامنة السحابة: تُدفع كل تعديلات الوثيقة بعد توقّف قصير، مع إعادة محاولة عند انقطاع الشبكة.
+  useEffect(() => {
+    if (!ready || !session || !supabaseConfigured) return;
+    if (suppressPush.current) {
+      suppressPush.current = false;
+      return;
+    }
+    clearTimeout(pushTimer.current);
+    let cancelled = false;
+
+    const push = async (attempt: number) => {
+      try {
+        const doc = dataRef.current;
+        if (session.role === 'patient') {
+          if (!patientCode) return;
+          await patientSave(patientCode, doc);
+        } else {
+          let token = cloudRef.current;
+          if (!token) return;
+          if (sessionExpired(token)) {
+            token = await refreshSession(token);
+            if (!cancelled) setCloud(token);
+          }
+          await staffSave(token.accessToken, doc);
+        }
+      } catch {
+        if (!cancelled && attempt < 4) {
+          pushTimer.current = setTimeout(() => push(attempt + 1), 5000);
+        }
+      }
+    };
+
+    pushTimer.current = setTimeout(() => push(0), 700);
+    return () => {
+      cancelled = true;
+      clearTimeout(pushTimer.current);
+    };
+  }, [data, session, patientCode, ready]);
+
   const pal = dark ? darkPalette : lightPalette;
   const t = useCallback((ar: string) => translate(ar, lang), [lang]);
 
@@ -115,21 +189,61 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const patientId = activePatient?.id ?? 'p-nadia';
   const patientName = activePatient?.name ?? 'نادية بنعلي';
 
-  const login = useCallback((email: string, password: string) => {
-    const account = findAccount(email, password);
+  const login = useCallback(async (email: string, password: string) => {
+    const account = findStaffAccount(email);
     if (!account) return false;
+    if (!supabaseConfigured) throw new Error('هذا البناء غير مربوط بـ Supabase');
+
+    const tokens = await cloudSignIn(account.email, password);
+    let doc: ClinicData | null = null;
+    try {
+      doc = normalizeClinicData(await staffLoad(tokens.accessToken));
+    } catch {
+      doc = null;
+    }
+
     const next: Session = { email: account.email, role: account.role, name: account.name };
+    setCloud(tokens);
+    setPatientCode(null);
     setSession(next);
     setRole(account.role);
     setStack([{ screen: account.home }]);
+    suppressPush.current = true;
     setData((d) => ({
-      ...d,
-      audit: [{ id: uid('au'), actor: account.name, role: account.role, action: 'تسجيل الدخول', target: account.email, at: nowStamp() }, ...d.audit],
+      ...(doc ?? d),
+      audit: [{ id: uid('au'), actor: account.name, role: account.role, action: 'تسجيل الدخول', target: account.email, at: nowStamp() }, ...(doc ?? d).audit],
     }));
     return true;
   }, []);
 
-  const loginWithCode = useCallback((code: string) => {
+  const loginWithCode = useCallback(async (code: string) => {
+    if (supabaseConfigured) {
+      let doc: ClinicData;
+      try {
+        doc = normalizeClinicData(await patientLoad(code));
+      } catch (err) {
+        const message = err instanceof Error ? err.message : '';
+        if (message.includes('شيفرة')) return false;
+        throw err;
+      }
+      const patient = doc.patients[0];
+      if (!patient) return false;
+      const next: Session = {
+        email: `${patient.id}@patient.shifa.ma`,
+        role: 'patient',
+        name: patient.name,
+        patientId: patient.id,
+      };
+      setCloud(null);
+      setPatientCode(normalizeCode(code));
+      setSession(next);
+      setRole('patient');
+      setStack([{ screen: 'patient-home' }]);
+      suppressPush.current = true;
+      setData(doc);
+      return true;
+    }
+
     const patient = findPatientByCode(data.patients, code);
     if (!patient) return false;
     const next: Session = {
@@ -153,6 +267,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setSession(null);
     setRole('patient');
     setStack([{ screen: 'login' }]);
+    setPatientCode(null);
+    setCloud(null);
+    clearCloudSession();
     if (current) {
       setData((d) => ({
         ...d,

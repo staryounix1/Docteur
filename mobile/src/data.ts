@@ -159,3 +159,31 @@ export const demo: ClinicData = {
     { id: 'm-3', patientId: 'p-karim', patientName: 'كريم التازي', channel: 'whatsapp', body: 'يرجى إحضار نتائج التحاليل الأخيرة.', at: '2026-12-03 08:05', direction: 'out', status: 'read' },
   ],
 };
+
+export const emptyData: ClinicData = {
+  patients: [],
+  appointments: [],
+  queue: [],
+  prescriptions: [],
+  consultations: [],
+  labs: [],
+  invoices: [],
+  stock: [],
+  audit: [],
+  messages: [],
+};
+
+const COLLECTIONS: (keyof ClinicData)[] = [
+  'patients', 'appointments', 'queue', 'prescriptions', 'consultations',
+  'labs', 'invoices', 'stock', 'audit', 'messages',
+];
+
+export function normalizeClinicData(doc: Partial<ClinicData> | null | undefined): ClinicData {
+  const next: ClinicData = { ...emptyData };
+  if (!doc || typeof doc !== 'object') return next;
+  COLLECTIONS.forEach((key) => {
+    const value = (doc as Record<string, unknown>)[key];
+    if (Array.isArray(value)) (next as unknown as Record<string, unknown>)[key] = value;
+  });
+  return next;
+}

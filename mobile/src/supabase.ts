@@ -1,85 +1,133 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config';
+import type { ClinicData } from './data';
 
-export type Session = { accessToken: string; refreshToken?: string; email: string; userId: string };
+const BASE = (SUPABASE_URL || '').replace(/\/+$/, '');
+const SESSION_KEY = 'shifa.auth.v2';
 
-const base = SUPABASE_URL.replace(/\/$/, '');
-export const supabaseConfigured = Boolean(base && SUPABASE_ANON_KEY);
+export const supabaseConfigured = Boolean(BASE && SUPABASE_ANON_KEY);
 
-function headers(token?: string, extra?: Record<string, string>) {
+export type CloudSession = {
+  accessToken: string;
+  refreshToken: string;
+  email: string;
+  userId: string;
+  expiresAt: number;
+};
+
+function headers(token?: string): Record<string, string> {
   return {
     apikey: SUPABASE_ANON_KEY,
-    Authorization: `Bearer ${token ?? SUPABASE_ANON_KEY}`,
+    Authorization: `Bearer ${token || SUPABASE_ANON_KEY}`,
     'Content-Type': 'application/json',
-    ...extra,
   };
 }
 
-export async function signIn(email: string, password: string): Promise<Session> {
-  if (!supabaseConfigured) throw new Error('Supabase غير مهيأ');
-  const res = await fetch(`${base}/auth/v1/token?grant_type=password`, {
+async function readError(res: Response, fallback: string): Promise<string> {
+  try {
+    const body = await res.json();
+    if (body?.message) return String(body.message);
+    if (body?.error_description) return String(body.error_description);
+    if (typeof body?.error === 'string') return body.error;
+  } catch {
+    // تجاهل جسم غير قابل للقراءة
+  }
+  return `${fallback} (${res.status})`;
+}
+
+function toSession(body: any, email: string): CloudSession {
+  return {
+    accessToken: body.access_token,
+    refreshToken: body.refresh_token,
+    email,
+    userId: body.user?.id ?? '',
+    expiresAt: Date.now() + (Number(body.expires_in) || 3600) * 1000,
+  };
+}
+
+export async function loadSession(): Promise<CloudSession | null> {
+  if (!supabaseConfigured) return null;
+  try {
+    const raw = await AsyncStorage.getItem(SESSION_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as CloudSession;
+    return parsed?.accessToken ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function saveSession(session: CloudSession): Promise<void> {
+  try {
+    await AsyncStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  } catch {
+    // الذاكرة المحلية غير متاحة: الجلسة تبقى في هذه الجلسة فقط
+  }
+}
+
+export async function clearSession(): Promise<void> {
+  try {
+    await AsyncStorage.removeItem(SESSION_KEY);
+  } catch {
+    // تجاهل
+  }
+}
+
+export async function signIn(email: string, password: string): Promise<CloudSession> {
+  if (!supabaseConfigured) throw new Error('Supabase غير مهيأ في هذا البناء');
+  const res = await fetch(`${BASE}/auth/v1/token?grant_type=password`, {
     method: 'POST',
     headers: headers(),
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify({ email: email.trim().toLowerCase(), password }),
   });
   if (!res.ok) {
-    const text = await res.text();
-    throw new Error(res.status === 400 ? 'بيانات الدخول غير صحيحة' : `فشل الاتصال بالخادم (${res.status}) ${text.slice(0, 80)}`);
+    throw new Error(res.status === 400 ? 'بيانات الدخول غير صحيحة' : await readError(res, 'فشل الاتصال بالخادم'));
   }
-  const data = await res.json();
-  const session: Session = {
-    accessToken: data.access_token,
-    refreshToken: data.refresh_token,
-    email: data.user?.email ?? email,
-    userId: data.user?.id ?? '',
-  };
-  await AsyncStorage.setItem('shifa.session', JSON.stringify(session));
+  const session = toSession(await res.json(), email.trim().toLowerCase());
+  await saveSession(session);
   return session;
 }
 
-export async function restoreSession(): Promise<Session | null> {
-  const raw = await AsyncStorage.getItem('shifa.session');
-  return raw ? (JSON.parse(raw) as Session) : null;
-}
-
-export async function signOut(): Promise<void> {
-  await AsyncStorage.removeItem('shifa.session');
-}
-
-type Row = Record<string, any>;
-
-export async function selectRows(table: string, query = 'select=*', token?: string): Promise<Row[]> {
-  const res = await fetch(`${base}/rest/v1/${table}?${query}`, { headers: headers(token) });
-  if (!res.ok) throw new Error(`select ${table}: ${res.status}`);
-  return (await res.json()) as Row[];
-}
-
-export async function insertRow(table: string, row: Row, token?: string): Promise<Row> {
-  const res = await fetch(`${base}/rest/v1/${table}`, {
+export async function refreshSession(session: CloudSession): Promise<CloudSession> {
+  const res = await fetch(`${BASE}/auth/v1/token?grant_type=refresh_token`, {
     method: 'POST',
-    headers: headers(token, { Prefer: 'return=representation' }),
-    body: JSON.stringify(row),
+    headers: headers(),
+    body: JSON.stringify({ refresh_token: session.refreshToken }),
   });
-  if (!res.ok) throw new Error(`insert ${table}: ${res.status} ${await res.text()}`);
-  const rows = (await res.json()) as Row[];
-  return rows[0];
+  if (!res.ok) throw new Error('انتهت الجلسة، يرجى تسجيل الدخول من جديد');
+  const next = toSession(await res.json(), session.email);
+  await saveSession(next);
+  return next;
 }
 
-export async function updateRow(table: string, id: string, patch: Row, token?: string): Promise<void> {
-  const res = await fetch(`${base}/rest/v1/${table}?id=eq.${encodeURIComponent(id)}`, {
-    method: 'PATCH',
-    headers: headers(token, { Prefer: 'return=minimal' }),
-    body: JSON.stringify(patch),
-  });
-  if (!res.ok) throw new Error(`update ${table}: ${res.status}`);
+export function sessionExpired(session: CloudSession): boolean {
+  return Date.now() > session.expiresAt - 60_000;
 }
 
-export async function rpc<T>(fn: string, args: Row = {}, token?: string): Promise<T> {
-  const res = await fetch(`${base}/rest/v1/rpc/${fn}`, {
+async function rpc<T>(fn: string, args: Record<string, unknown>, token?: string): Promise<T> {
+  if (!supabaseConfigured) throw new Error('Supabase غير مهيأ في هذا البناء');
+  const res = await fetch(`${BASE}/rest/v1/rpc/${fn}`, {
     method: 'POST',
     headers: headers(token),
     body: JSON.stringify(args),
   });
-  if (!res.ok) throw new Error(`rpc ${fn}: ${res.status} ${await res.text()}`);
-  return (await res.json()) as T;
+  if (!res.ok) throw new Error(await readError(res, `فشل ${fn}`));
+  const text = await res.text();
+  return (text ? JSON.parse(text) : null) as T;
+}
+
+export function staffLoad(token: string): Promise<ClinicData> {
+  return rpc<ClinicData>('staff_load', {}, token);
+}
+
+export function staffSave(token: string, doc: ClinicData): Promise<ClinicData> {
+  return rpc<ClinicData>('staff_save', { p_doc: doc }, token);
+}
+
+export function patientLoad(code: string): Promise<ClinicData> {
+  return rpc<ClinicData>('patient_load', { p_code: code });
+}
+
+export function patientSave(code: string, doc: ClinicData): Promise<ClinicData> {
+  return rpc<ClinicData>('patient_save', { p_code: code, p_doc: doc });
 }

@@ -49,21 +49,29 @@ export function LoginScreen() {
   const [password, setPassword] = useState('');
   const [showPass, setShowPass] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
   const isPatient = session?.role === 'patient';
 
-  const submitStaff = () => {
-    if (!identifier.trim() || !password) return;
+  const submitStaff = async () => {
+    if (!identifier.trim() || !password || busy) return;
     if (!identifier.includes('@')) {
       setError(t('دخول الطاقم متاح بالبريد الإلكتروني. المرضى يدخلون بشيفرة الملف.'));
       return;
     }
-    if (login(identifier, password)) {
-      setError(null);
-      setPassword('');
-      return;
+    setBusy(true);
+    setError(null);
+    try {
+      if (await login(identifier, password)) {
+        setPassword('');
+        return;
+      }
+      setError(t('البريد الإلكتروني أو كلمة المرور غير صحيحة.'));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t('تعذّر الاتصال بالخادم. تحقّق من الشبكة.'));
+    } finally {
+      setBusy(false);
     }
-    setError(t('البريد الإلكتروني أو كلمة المرور غير صحيحة.'));
   };
 
   const header = (
@@ -202,7 +210,7 @@ export function LoginScreen() {
                     <Txt size={font.small} color={pal.error}>{error}</Txt>
                   </Row>
                 ) : null}
-                <Pressable onPress={submitStaff} disabled={!identifier.trim() || !password} style={{
+                <Pressable onPress={submitStaff} disabled={!identifier.trim() || !password || busy} style={{
                   backgroundColor: pal.primary, borderRadius: radius.sm, paddingVertical: 13, alignItems: 'center',
                   opacity: !identifier.trim() || !password ? 0.45 : 1,
                 }}>
