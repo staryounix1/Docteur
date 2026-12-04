@@ -5,8 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Row, Txt } from '../components';
 import { useStore } from '../store';
 import { font, radius, space } from '../theme';
-
-type Tab = 'login' | 'register';
+import { CodeEntryCard } from './codeEntry';
 
 function Label({ children }: { children: string }) {
   const { pal } = useStore();
@@ -29,6 +28,8 @@ function AuthInput({ label, value, onChangeText, placeholder, secure, keyboard }
         placeholderTextColor={pal.outline}
         secureTextEntry={secure}
         keyboardType={keyboard}
+        autoCapitalize="none"
+        autoCorrect={false}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
         style={{
@@ -42,21 +43,19 @@ function AuthInput({ label, value, onChangeText, placeholder, secure, keyboard }
 }
 
 export function LoginScreen() {
-  const { pal, dark, t, lang, setLang, toggleDark, back, session, login, logout, go } = useStore();
-  const [tab, setTab] = useState<Tab>('login');
+  const { pal, dark, t, lang, setLang, toggleDark, session, login, logout, go } = useStore();
+  const [mode, setMode] = useState<'code' | 'staff'>('code');
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [showPass, setShowPass] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [regName, setRegName] = useState('');
-  const [regPhone, setRegPhone] = useState('');
-  const [regEmail, setRegEmail] = useState('');
-  const [regPass, setRegPass] = useState('');
 
-  const submit = () => {
+  const isPatient = session?.role === 'patient';
+
+  const submitStaff = () => {
     if (!identifier.trim() || !password) return;
     if (!identifier.includes('@')) {
-      setError(t('الدخول متاح بالبريد الإلكتروني لحسابات الطاقم. حسابات المرضى تُنشأ في الاستقبال.'));
+      setError(t('دخول الطاقم متاح بالبريد الإلكتروني. المرضى يدخلون بشيفرة الملف.'));
       return;
     }
     if (login(identifier, password)) {
@@ -65,14 +64,6 @@ export function LoginScreen() {
       return;
     }
     setError(t('البريد الإلكتروني أو كلمة المرور غير صحيحة.'));
-  };
-
-  const register = () => {
-    Alert.alert(
-      t('حساب جديد'),
-      t('التسجيل الذاتي غير مُفعَّل في هذه النسخة. تُنشأ حسابات المرضى في استقبال العيادة، وحسابات الطاقم من إدارة العيادة.'),
-      [{ text: t('حسناً'), onPress: () => setTab('login') }],
-    );
   };
 
   const header = (
@@ -111,9 +102,6 @@ export function LoginScreen() {
           <ScrollView contentContainerStyle={{ padding: space.lg, gap: space.md }}>
             <Row justify="space-between">
               <Txt size={font.h2} weight="700">{t('الحساب الحالي')}</Txt>
-              <Pressable onPress={back} hitSlop={10}>
-                <Ionicons name="arrow-forward" size={22} color={pal.textVariant} />
-              </Pressable>
             </Row>
             <View style={{
               backgroundColor: pal.surface, borderRadius: radius.lg, padding: space.lg, borderWidth: 1,
@@ -126,15 +114,21 @@ export function LoginScreen() {
                 <Ionicons name="person" size={30} color={pal.onPrimary} />
               </View>
               <Txt size={font.h2} weight="800">{session.name}</Txt>
-              <Txt size={font.small} color={pal.textVariant} style={{ marginTop: 4 }}>{session.email}</Txt>
+              {isPatient ? (
+                <Txt size={font.small} color={pal.textVariant} style={{ marginTop: 4 }}>
+                  {t('مريض • ملف محمي بالشيفرة')}
+                </Txt>
+              ) : (
+                <Txt size={font.small} color={pal.textVariant} style={{ marginTop: 4 }}>{session.email}</Txt>
+              )}
               <Txt size={font.body} color={pal.secondary} weight="700" style={{ marginTop: space.sm }}>
-                {session.role === 'doctor' ? t('طبيب') : t('سكرتيرة')}
+                {session.role === 'doctor' ? t('طبيب') : session.role === 'receptionist' ? t('سكرتيرة') : t('مريض')}
               </Txt>
             </View>
-            <Pressable onPress={() => go(session.role === 'doctor' ? 'doctor-home' : 'reception')} style={{
+            <Pressable onPress={() => go(session.role === 'doctor' ? 'doctor-home' : session.role === 'receptionist' ? 'reception' : 'patient-home')} style={{
               backgroundColor: pal.primary, borderRadius: radius.sm, paddingVertical: 13, alignItems: 'center',
             }}>
-              <Txt size={font.body} weight="700" color={pal.onPrimary} center>{t('العودة إلى لوحتي')}</Txt>
+              <Txt size={font.body} weight="700" color={pal.onPrimary} center>{t('العودة إلى ملفي')}</Txt>
             </Pressable>
             <Pressable onPress={() => Alert.alert(t('تسجيل الخروج'), t('سيتم إنهاء الجلسة الحالية على هذا الهاتف.'), [
               { text: t('إلغاء'), style: 'cancel' },
@@ -151,18 +145,6 @@ export function LoginScreen() {
     );
   }
 
-  const tabBtn = (key: Tab, label: string) => {
-    const active = tab === key;
-    return (
-      <Pressable onPress={() => { setTab(key); setError(null); }} style={{
-        flex: 1, paddingVertical: 8, borderRadius: radius.sm, alignItems: 'center',
-        backgroundColor: active ? (dark ? pal.surfaceHigh : pal.surface) : 'transparent',
-      }}>
-        <Txt size={font.body} weight={active ? '700' : '400'} color={active ? pal.primary : pal.textVariant} center>{label}</Txt>
-      </Pressable>
-    );
-  };
-
   const card = { backgroundColor: pal.surface, borderRadius: radius.md, borderWidth: 1, borderColor: pal.outlineVariant, padding: space.lg, gap: space.lg };
 
   return (
@@ -170,26 +152,28 @@ export function LoginScreen() {
       <SafeAreaView edges={['top']} style={{ flex: 1 }}>
         {header}
         <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingHorizontal: space.lg, paddingVertical: space.lg, gap: space.lg }}>
-          <View style={{ alignItems: 'center', gap: 4 }}>
-            <Txt size={font.h1} weight="700" center>{t('مرحباً بك في عيادتك الرقمية')}</Txt>
-            <Txt size={font.body} color={pal.textVariant} center>{t('سجّل دخولك لمتابعة مواعيدك وملفك الطبي بأمان')}</Txt>
-          </View>
-
-          <View style={card}>
-            <Row gap={4} style={{ backgroundColor: pal.surfaceLow, borderRadius: radius.sm, padding: 4 }}>
-              {tabBtn('login', t('تسجيل الدخول'))}
-              {tabBtn('register', t('حساب جديد'))}
-            </Row>
-
-            {tab === 'login' ? (
-              <View style={{ gap: space.md }}>
-                <AuthInput label={t('رقم الهاتف أو البريد الإلكتروني')} value={identifier}
+          {mode === 'code' ? (
+            <>
+              <View style={{ alignItems: 'center', gap: 4 }}>
+                <Txt size={font.h1} weight="700" center>{t('مرحباً بك في عيادتك الرقمية')}</Txt>
+                <Txt size={font.body} color={pal.textVariant} center>{t('افتح ملفك ومواعيدك بشيفرة واحدة من الاستقبال')}</Txt>
+              </View>
+              <CodeEntryCard onStaff={() => { setMode('staff'); setError(null); }} />
+            </>
+          ) : (
+            <>
+              <View style={{ alignItems: 'center', gap: 4 }}>
+                <Txt size={font.h1} weight="700" center>{t('دخول الطاقم')}</Txt>
+                <Txt size={font.body} color={pal.textVariant} center>{t('للطبيب والسكرتيرة فقط')}</Txt>
+              </View>
+              <View style={card}>
+                <AuthInput label={t('البريد الإلكتروني')} value={identifier}
                   onChangeText={(v) => { setIdentifier(v); setError(null); }}
-                  placeholder={t('06 12 34 56 78 أو email@domain.com')} keyboard="email-address" />
+                  placeholder="doctor@shifa.ma" keyboard="email-address" />
                 <View style={{ gap: 6 }}>
                   <Row justify="space-between">
                     <Label>{t('كلمة المرور')}</Label>
-                    <Pressable onPress={() => Alert.alert(t('نسيت كلمة المرور؟'), t('تواصل مع استقبال العيادة لإعادة تعيين كلمة المرور.'))}>
+                    <Pressable onPress={() => Alert.alert(t('نسيت كلمة المرور؟'), t('تواصل مع إدارة العيادة لإعادة تعيين كلمة المرور.'))}>
                       <Txt size={font.tiny} weight="600" color={pal.primary}>{t('نسيت كلمة المرور؟')}</Txt>
                     </Pressable>
                   </Row>
@@ -218,51 +202,18 @@ export function LoginScreen() {
                     <Txt size={font.small} color={pal.error}>{error}</Txt>
                   </Row>
                 ) : null}
-                <Pressable onPress={submit} disabled={!identifier.trim() || !password} style={{
+                <Pressable onPress={submitStaff} disabled={!identifier.trim() || !password} style={{
                   backgroundColor: pal.primary, borderRadius: radius.sm, paddingVertical: 13, alignItems: 'center',
                   opacity: !identifier.trim() || !password ? 0.45 : 1,
                 }}>
                   <Txt size={font.body} weight="700" color={pal.onPrimary} center>{t('تسجيل الدخول')}</Txt>
                 </Pressable>
-              </View>
-            ) : (
-              <View style={{ gap: space.md }}>
-                <AuthInput label={t('الاسم الكامل')} value={regName} onChangeText={setRegName} placeholder={t('مثال: نادية بنعلي')} />
-                <AuthInput label={t('رقم الهاتف (واتساب)')} value={regPhone} onChangeText={setRegPhone}
-                  placeholder="06 12 34 56 78" keyboard="phone-pad" />
-                <AuthInput label={t('البريد الإلكتروني')} value={regEmail} onChangeText={setRegEmail}
-                  placeholder="nadia@example.com" keyboard="email-address" />
-                <AuthInput label={t('إنشاء كلمة مرور')} value={regPass} onChangeText={setRegPass}
-                  placeholder={t('8 أحرف على الأقل')} secure />
-                <Pressable onPress={register} style={{
-                  backgroundColor: pal.secondary, borderRadius: radius.sm, paddingVertical: 13, alignItems: 'center',
-                }}>
-                  <Txt size={font.body} weight="700" color={pal.onSecondary} center>{t('إنشاء حساب جديد')}</Txt>
+                <Pressable onPress={() => { setMode('code'); setError(null); }} hitSlop={8} style={{ alignItems: 'center' }}>
+                  <Txt size={font.small} weight="600" color={pal.primary} center>{t('رجوع إلى شيفرة المريض')}</Txt>
                 </Pressable>
               </View>
-            )}
-
-            <Row gap={8}>
-              <View style={{ flex: 1, height: 1, backgroundColor: pal.outlineVariant }} />
-              <Txt size={font.small} color={pal.textVariant} center>{t('أو المتابعة عبر')}</Txt>
-              <View style={{ flex: 1, height: 1, backgroundColor: pal.outlineVariant }} />
-            </Row>
-
-            <Row gap={space.sm}>
-              {([['logo-google', '#4285F4', t('غوغل')], ['logo-facebook', '#1877F2', t('فيسبوك')]] as const).map(([icon, color, label]) => (
-                <Pressable key={label}
-                  onPress={() => Alert.alert(label, t('الدخول عبر هذا الحساب غير متاح في هذه النسخة.'))}
-                  style={{
-                    flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
-                    borderWidth: 1, borderColor: pal.outlineVariant, borderRadius: radius.sm, paddingVertical: 10,
-                    backgroundColor: pal.surface,
-                  }}>
-                  <Ionicons name={icon} size={18} color={color} />
-                  <Txt size={font.small} weight="600">{label}</Txt>
-                </Pressable>
-              ))}
-            </Row>
-          </View>
+            </>
+          )}
 
           <Row justify="center" gap={6} style={{ paddingBottom: space.sm }}>
             <Ionicons name="shield-checkmark-outline" size={17} color={pal.secondary} />

@@ -4,6 +4,7 @@ export type Patient = {
   id: string; name: string; phone: string; birth: string; blood: string;
   allergies: string[]; chronic: string[]; emergencyName: string; emergencyPhone: string;
   city: string;
+  accessCode: string;
 };
 
 export type AppointmentStatus = 'booked' | 'confirmed' | 'waiting' | 'in_progress' | 'done' | 'postponed' | 'cancelled';
@@ -80,21 +81,25 @@ export const demo: ClinicData = {
       id: 'p-nadia', name: 'نادية بنعلي', phone: '+212 6 61 20 44 87', birth: '1989-04-12',
       blood: 'O+', allergies: ['البنسلين Pénicilline'], chronic: ['ارتفاع ضغط الدم'],
       emergencyName: 'أمين بنعلي (زوج)', emergencyPhone: '+212 6 61 55 12 03', city: 'الرباط',
+      accessCode: 'K7QM-4T9R',
     },
     {
       id: 'p-karim', name: 'كريم التازي', phone: '+212 6 62 88 31 20', birth: '1978-11-02',
       blood: 'A+', allergies: ['حساسية الأسبرين'], chronic: ['سكري من النوع 2'],
       emergencyName: 'هدى التازي (زوجة)', emergencyPhone: '+212 6 62 11 47 65', city: 'سلا',
+      accessCode: 'P2XH-8WND',
     },
     {
       id: 'p-salma', name: 'سلمى الإدريسي', phone: '+212 6 63 44 09 18', birth: '1995-06-21',
       blood: 'B-', allergies: [], chronic: [],
       emergencyName: 'يوسف الإدريسي (أخ)', emergencyPhone: '+212 6 63 90 12 44', city: 'تمارة',
+      accessCode: 'B5RJ-3LFA',
     },
     {
       id: 'p-omar', name: 'عمر العلمي', phone: '+212 6 64 77 32 90', birth: '1962-02-08',
       blood: 'AB+', allergies: ['مادة الصوديوم'], chronic: ['قصور كلوي خفيف'],
       emergencyName: 'سعاد العلمي (بنت)', emergencyPhone: '+212 6 64 22 88 31', city: 'الرباط',
+      accessCode: 'T9GY-6MCE',
     },
   ],
   appointments: [

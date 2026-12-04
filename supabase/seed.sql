@@ -85,3 +85,11 @@ begin
     (v_doctor, 'Paracétamol 500mg', 120, 20, 'علبة', 12),
     (v_doctor, 'Metformine 850mg', 3, 8, 'علبة', 26);
 end $$;
+
+-- شيفرات الدخول التجريبية (SHA-256 بلا نص صريح). مثال نادية: K7QM-4T9R
+update public.patients p
+   set access_code_hash = encode(digest(upper(regexp_replace(c.code, '[^A-Za-z0-9]', '', 'g')), 'sha256'), 'hex')
+  from auth.users u,
+       (values ('nadia@example.ma', 'K7QM-4T9R'),
+               ('karim@example.ma', 'P2XH-8WND')) as c(email, code)
+ where u.email = c.email and p.user_id = u.id;

@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { demo, DOCTOR_ID, DOCTOR_NAME, type ClinicData, type PrescriptionItem, type Role } from './data';
 import { findAccount, homeFor, type Session } from './auth';
+import { findPatientByCode, generateAccessCode } from './access';
 import { dark as darkPalette, light as lightPalette, type Palette } from './theme';
 import { translate, type Lang } from './i18n';
 
@@ -25,6 +26,7 @@ type Ctx = {
   dark: boolean; toggleDark: () => void; pal: Palette; dir: 'row' | 'row-reverse';
   role: Role; session: Session | null;
   login: (email: string, password: string) => boolean;
+  loginWithCode: (code: string) => boolean;
   logout: () => void;
   data: ClinicData; ready: boolean;
   route: Route; go: (screen: string, params?: Record<string, any>) => void; back: () => void;
@@ -44,7 +46,8 @@ type Ctx = {
   restock: (id: string, delta: number) => void;
   sendMessage: (patientId: string, body: string) => void;
   sharePrescription: (rxId: string) => string;
-  addPatient: (name: string, phone: string) => string;
+  addPatient: (name: string, phone: string) => { id: string; code: string };
+  regenerateAccessCode: (patientId: string) => string;
   logAudit: (action: string, target: string) => void;
 };
 
@@ -57,7 +60,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [data, setData] = useState<ClinicData>(demo);
   const [ready, setReady] = useState(false);
-  const [stack, setStack] = useState<Route[]>([{ screen: 'patient-home' }]);
+  const [stack, setStack] = useState<Route[]>([{ screen: 'login' }]);
   const saveTimer = useRef<any>(null);
 
   useEffect(() => {
@@ -106,6 +109,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, []);
   const back = useCallback(() => setStack((s) => (s.length > 1 ? s.slice(0, -1) : s)), []);
 
+  const activePatient = session?.role === 'patient'
+    ? data.patients.find((p) => p.id === session.patientId)
+    : undefined;
+  const patientId = activePatient?.id ?? 'p-nadia';
+  const patientName = activePatient?.name ?? 'نادية بنعلي';
+
   const login = useCallback((email: string, password: string) => {
     const account = findAccount(email, password);
     if (!account) return false;
@@ -120,11 +129,30 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     return true;
   }, []);
 
+  const loginWithCode = useCallback((code: string) => {
+    const patient = findPatientByCode(data.patients, code);
+    if (!patient) return false;
+    const next: Session = {
+      email: `${patient.id}@patient.shifa.ma`,
+      role: 'patient',
+      name: patient.name,
+      patientId: patient.id,
+    };
+    setSession(next);
+    setRole('patient');
+    setStack([{ screen: 'patient-home' }]);
+    setData((d) => ({
+      ...d,
+      audit: [{ id: uid('au'), actor: patient.name, role: 'patient', action: 'تسجيل الدخول بشيفرة الملف', target: `${patient.name} (${patient.id})`, at: nowStamp() }, ...d.audit],
+    }));
+    return true;
+  }, [data.patients]);
+
   const logout = useCallback(() => {
     const current = session;
     setSession(null);
     setRole('patient');
-    setStack([{ screen: 'patient-home' }]);
+    setStack([{ screen: 'login' }]);
     if (current) {
       setData((d) => ({
         ...d,
@@ -133,13 +161,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     }
   }, [session]);
 
-
   const logAudit = useCallback((action: string, target: string) => {
     setData((d) => ({
       ...d,
-      audit: [{ id: uid('au'), actor: session?.name ?? (role === 'doctor' ? DOCTOR_NAME : role === 'patient' ? 'نادية بنعلي' : 'سلمى الإدريسي'), role, action, target, at: nowStamp() }, ...d.audit],
+      audit: [{ id: uid('au'), actor: session?.name ?? (role === 'doctor' ? DOCTOR_NAME : role === 'patient' ? patientName : 'سلمى الإدريسي'), role, action, target, at: nowStamp() }, ...d.audit],
     }));
-  }, [role, session]);
+  }, [role, session, patientName]);
 
   const queueFor = useCallback((patientId: string) => {
     const entry = data.queue.find((q) => q.patientId === patientId && (q.status === 'waiting' || q.status === 'serving'));
@@ -148,24 +175,24 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, [data.queue]);
 
   const myNextAppointment = useCallback(() => {
-    return data.appointments.find((a) => a.patientId === 'p-nadia' && (a.status === 'booked' || a.status === 'confirmed'));
-  }, [data.appointments]);
+    return data.appointments.find((a) => a.patientId === patientId && (a.status === 'booked' || a.status === 'confirmed'));
+  }, [data.appointments, patientId]);
 
   const bookAppointment: Ctx['bookAppointment'] = useCallback((input) => {
     setData((d) => {
       const appt = {
-        id: uid('a'), patientId: 'p-nadia', patientName: 'نادية بنعلي', doctorId: DOCTOR_ID,
+        id: uid('a'), patientId, patientName, doctorId: DOCTOR_ID,
         date: input.date, time: input.time, reason: input.reason || 'استشارة طبية', price: 300,
         isWalkIn: false, isFollowUp: false, status: 'confirmed' as const,
       };
       return {
         ...d,
         appointments: [...d.appointments, appt],
-        audit: [{ id: uid('au'), actor: 'نادية بنعلي', role: 'patient', action: 'حجز موعد', target: `${input.date} ${input.time}`, at: nowStamp() }, ...d.audit],
-        messages: [{ id: uid('m'), patientId: 'p-nadia', patientName: 'نادية بنعلي', channel: 'whatsapp' as const, body: `تم تأكيد موعدك ${input.date} على الساعة ${input.time}.`, at: nowStamp(), direction: 'out' as const, status: 'sent' as const }, ...d.messages],
+        audit: [{ id: uid('au'), actor: patientName, role: 'patient', action: 'حجز موعد', target: `${input.date} ${input.time}`, at: nowStamp() }, ...d.audit],
+        messages: [{ id: uid('m'), patientId, patientName, channel: 'whatsapp' as const, body: `تم تأكيد موعدك ${input.date} على الساعة ${input.time}.`, at: nowStamp(), direction: 'out' as const, status: 'sent' as const }, ...d.messages],
       };
     });
-  }, []);
+  }, [patientId, patientName]);
 
   const setAppointmentStatus: Ctx['setAppointmentStatus'] = useCallback((id, status) => {
     setData((d) => ({ ...d, appointments: d.appointments.map((a) => (a.id === id ? { ...a, status } : a)) }));
@@ -250,19 +277,19 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       const rx = d.prescriptions.find((p) => p.id === rxId);
       return {
         ...d,
-        audit: [{ id: uid('au'), actor: 'نادية بنعلي', role: 'patient', action: 'طلب تجديد وصفة', target: rx?.reference ?? rxId, at: nowStamp() }, ...d.audit],
-        messages: [{ id: uid('m'), patientId: 'p-nadia', patientName: 'نادية بنعلي', channel: 'app' as const, body: `طلب تجديد الوصفة ${rx?.reference ?? ''} لمدة شهر.`, at: nowStamp(), direction: 'in' as const, status: 'sent' as const }, ...d.messages],
+        audit: [{ id: uid('au'), actor: patientName, role: 'patient', action: 'طلب تجديد وصفة', target: rx?.reference ?? rxId, at: nowStamp() }, ...d.audit],
+        messages: [{ id: uid('m'), patientId, patientName, channel: 'app' as const, body: `طلب تجديد الوصفة ${rx?.reference ?? ''} لمدة شهر.`, at: nowStamp(), direction: 'in' as const, status: 'sent' as const }, ...d.messages],
       };
     });
-  }, []);
+  }, [patientId, patientName]);
 
   const addLab: Ctx['addLab'] = useCallback((input) => {
     setData((d) => ({
       ...d,
-      labs: [{ id: uid('lab'), patientId: 'p-nadia', category: input.category, title: input.title, examDate: nowStamp().slice(0, 10), summary: input.summary, result: input.summary }, ...d.labs],
-      audit: [{ id: uid('au'), actor: 'نادية بنعلي', role: 'patient', action: 'رفع وثيقة طبية', target: input.title, at: nowStamp() }, ...d.audit],
+      labs: [{ id: uid('lab'), patientId, category: input.category, title: input.title, examDate: nowStamp().slice(0, 10), summary: input.summary, result: input.summary }, ...d.labs],
+      audit: [{ id: uid('au'), actor: patientName, role: 'patient', action: 'رفع وثيقة طبية', target: input.title, at: nowStamp() }, ...d.audit],
     }));
-  }, []);
+  }, [patientId, patientName]);
 
   const payInvoice: Ctx['payInvoice'] = useCallback((id) => {
     setData((d) => ({ ...d, invoices: d.invoices.map((i) => (i.id === id ? { ...i, status: 'paid' } : i)) }));
@@ -284,18 +311,29 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     const link = `shifa.ma/s/${token}-temp`;
     setData((d) => ({
       ...d,
-      audit: [{ id: uid('au'), actor: 'نادية بنعلي', role: 'patient', action: 'مشاركة مؤقتة للوصفة', target: `${rxId} — 24 ساعة`, at: nowStamp() }, ...d.audit],
+      audit: [{ id: uid('au'), actor: patientName, role: 'patient', action: 'مشاركة مؤقتة للوصفة', target: `${rxId} — 24 ساعة`, at: nowStamp() }, ...d.audit],
     }));
     return link;
-  }, []);
+  }, [patientName]);
 
   const addPatient: Ctx['addPatient'] = useCallback((name, phone) => {
     const id = uid('p');
+    const code = generateAccessCode();
     setData((d) => ({
       ...d,
-      patients: [...d.patients, { id, name, phone, birth: '', blood: '؟', allergies: [], chronic: [], emergencyName: '', emergencyPhone: '', city: '' }],
+      patients: [...d.patients, { id, name, phone, birth: '', blood: '؟', allergies: [], chronic: [], emergencyName: '', emergencyPhone: '', city: '', accessCode: code }],
     }));
-    return id;
+    return { id, code };
+  }, []);
+
+  const regenerateAccessCode: Ctx['regenerateAccessCode'] = useCallback((targetId) => {
+    const code = generateAccessCode();
+    setData((d) => ({
+      ...d,
+      patients: d.patients.map((p) => (p.id === targetId ? { ...p, accessCode: code } : p)),
+      audit: [{ id: uid('au'), actor: 'سلمى الإدريسي', role: 'receptionist', action: 'إعادة توليد شيفرة مريض', target: d.patients.find((p) => p.id === targetId)?.name ?? targetId, at: nowStamp() }, ...d.audit],
+    }));
+    return code;
   }, []);
 
   const setLang = useCallback((l: Lang) => setLangState(l), []);
@@ -303,15 +341,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const value = useMemo<Ctx>(() => ({
     lang, setLang, t, dark, toggleDark, pal, dir: lang === 'ar' ? 'row-reverse' : 'row',
-    role, session, login, logout, data, ready, route, go, back,
-    patientId: 'p-nadia', doctorName: DOCTOR_NAME,
+    role, session, login, loginWithCode, logout, data, ready, route, go, back,
+    patientId, doctorName: DOCTOR_NAME,
     queueFor, myNextAppointment,
     bookAppointment, setAppointmentStatus, checkIn, callNext, skipEntry, finishEntry,
     saveConsultation, requestRefill, addLab, payInvoice, restock, sendMessage,
-    sharePrescription, addPatient, logAudit,
-  }), [lang, setLang, t, dark, toggleDark, pal, role, session, login, logout, data, ready, route, go, back, queueFor, myNextAppointment,
-    bookAppointment, setAppointmentStatus, checkIn, callNext, skipEntry, finishEntry, saveConsultation,
-    requestRefill, addLab, payInvoice, restock, sendMessage, sharePrescription, addPatient, logAudit]);
+    sharePrescription, addPatient, regenerateAccessCode, logAudit,
+  }), [lang, setLang, t, dark, toggleDark, pal, role, session, login, loginWithCode, logout, data, ready, route, go, back, patientId,
+    queueFor, myNextAppointment, bookAppointment, setAppointmentStatus, checkIn, callNext, skipEntry, finishEntry, saveConsultation,
+    requestRefill, addLab, payInvoice, restock, sendMessage, sharePrescription, addPatient, regenerateAccessCode, logAudit]);
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Modal, Pressable, View } from 'react-native';
+import { Modal, Pressable, Share, View } from 'react-native';
+import * as Clipboard from 'expo-clipboard';
 import { Ionicons } from '@expo/vector-icons';
 import { AppBar, Btn, Card, Chip, Divider, Field, Row, Screen, Stat, Tag, Txt } from '../components';
 import { useStore } from '../store';
@@ -7,17 +8,36 @@ import { font, radius, space } from '../theme';
 import { BottomTabs } from '../nav';
 
 export function ReceptionScreen() {
-  const { pal, t, back, data, callNext, skipEntry, checkIn, finishEntry, addPatient, session } = useStore();
+  const { pal, t, back, data, callNext, skipEntry, checkIn, finishEntry, addPatient, regenerateAccessCode, session } = useStore();
   const [walkIn, setWalkIn] = useState(false);
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [toast, setToast] = useState<string | null>(null);
+  const [codeModal, setCodeModal] = useState<{ patientId: string; name: string; code: string } | null>(null);
 
   const waiting = data.queue.filter((q) => q.status === 'waiting').sort((a, b) => a.number - b.number);
   const serving = data.queue.find((q) => q.status === 'serving');
   const today = data.appointments.filter((a) => a.status === 'booked' || a.status === 'confirmed');
 
   const flash = (msg: string) => { setToast(msg); setTimeout(() => setToast(null), 1800); };
+
+  const showCode = (patientId: string) => {
+    const patient = data.patients.find((p) => p.id === patientId);
+    if (patient) setCodeModal({ patientId, name: patient.name, code: patient.accessCode });
+  };
+
+  const shareCode = () => {
+    if (!codeModal) return;
+    Share.share({
+      message: `شفاء كلينيك — شيفرة ملفك الطبي: ${codeModal.code}\nافتح التطبيق وأدخلها لرؤية مواعيدك وملفك.`,
+    }).catch(() => {});
+  };
+
+  const copyCode = async () => {
+    if (!codeModal) return;
+    await Clipboard.setStringAsync(codeModal.code);
+    flash('تم نسخ الشيفرة');
+  };
 
   return (
     <View style={{ flex: 1, backgroundColor: pal.bg }}>
@@ -63,6 +83,9 @@ export function ReceptionScreen() {
                 </View>
               </Row>
               <Row gap={6}>
+                <Pressable onPress={() => showCode(q.patientId)} style={{ padding: 6 }} accessibilityLabel="شيفرة الملف">
+                  <Ionicons name="key-outline" size={20} color={pal.textVariant} />
+                </Pressable>
                 <Pressable onPress={() => skipEntry(q.id)} style={{ padding: 6 }}>
                   <Ionicons name="play-skip-forward-outline" size={20} color={pal.textVariant} />
                 </Pressable>
@@ -88,7 +111,12 @@ export function ReceptionScreen() {
                 <Txt size={font.body} weight="700">{a.patientName}</Txt>
                 <Txt size={font.tiny} color={pal.textVariant}>{a.date} • {a.time} • {a.reason}</Txt>
               </View>
-              <Btn label={t('تسجيل حضور')} style={{ paddingVertical: 8 }} onPress={() => { checkIn(a.id); flash('تم تسجيل الحضور'); }} />
+              <Row gap={6}>
+                <Pressable onPress={() => showCode(a.patientId)} style={{ padding: 8 }} accessibilityLabel="شيفرة الملف">
+                  <Ionicons name="key-outline" size={19} color={pal.textVariant} />
+                </Pressable>
+                <Btn label={t('تسجيل حضور')} style={{ paddingVertical: 8 }} onPress={() => { checkIn(a.id); flash('تم تسجيل الحضور'); }} />
+              </Row>
             </Row>
           </Card>
         ))}
@@ -104,12 +132,53 @@ export function ReceptionScreen() {
             <Field label="الاسم الكامل" value={name} onChangeText={setName} placeholder="الاسم..." />
             <Field label="الهاتف" value={phone} onChangeText={setPhone} keyboard="numeric" placeholder="+212..." />
             <Btn label="تسجيل وإضافة للدور" disabled={!name.trim()} onPress={() => {
-              const id = addPatient(name.trim(), phone.trim());
+              const fullName = name.trim();
+              const created = addPatient(fullName, phone.trim());
               const appt = data.appointments[0];
               checkIn(appt.id);
-              setName(''); setPhone(''); setWalkIn(false); flash('تمت إضافة المريض إلى الطابور');
-              void id;
+              setName(''); setPhone(''); setWalkIn(false);
+              setCodeModal({ patientId: created.id, name: fullName, code: created.code });
             }} />
+          </View>
+        </View>
+      </Modal>
+
+      <Modal visible={!!codeModal} animationType="fade" transparent onRequestClose={() => setCodeModal(null)}>
+        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', padding: space.lg }}>
+          <View style={{ backgroundColor: pal.surface, borderRadius: radius.lg, padding: space.lg, gap: space.md }}>
+            <Row justify="space-between">
+              <View style={{ flex: 1 }}>
+                <Txt size={font.h2} weight="800">{t('شيفرة ملف المريض')}</Txt>
+                <Txt size={font.small} color={pal.textVariant}>{codeModal?.name}</Txt>
+              </View>
+              <Pressable onPress={() => setCodeModal(null)} hitSlop={8}><Ionicons name="close" size={22} color={pal.textVariant} /></Pressable>
+            </Row>
+
+            <View style={{
+              backgroundColor: pal.primaryContainer, borderRadius: radius.md, paddingVertical: space.lg,
+              alignItems: 'center', borderWidth: 1, borderColor: pal.primary,
+            }}>
+              <Txt size={34} weight="800" color={pal.onPrimaryContainer} style={{ letterSpacing: 4, writingDirection: 'ltr' }}>
+                {codeModal?.code ?? ''}
+              </Txt>
+              <Txt size={font.tiny} color={pal.onPrimaryContainer} style={{ marginTop: 6 }}>
+                {t('تدخل مرة واحدة وتبقى الجلسة محفوظة على هاتف المريض')}
+              </Txt>
+            </View>
+
+            <Row gap={8}>
+              <Btn label={t('نسخ')} kind="ghost" icon="copy-outline" style={{ flex: 1 }} onPress={copyCode} />
+              <Btn label={t('واتساب')} kind="ghost" icon="logo-whatsapp" style={{ flex: 1 }} onPress={shareCode} />
+            </Row>
+            <Btn label={t('إعادة توليد الشيفرة')} kind="ghost" icon="refresh-outline" onPress={() => {
+              if (!codeModal) return;
+              const code = regenerateAccessCode(codeModal.patientId);
+              setCodeModal({ ...codeModal, code });
+              flash('شيفرة جديدة — القديمة لم تعد تعمل');
+            }} />
+            <Txt size={font.tiny} color={pal.textVariant} center>
+              {t('أعطها للمريض مطبوعة أو عبر واتساب. من يعرف الشيفرة يفتح الملف، فأعد توليدها عند أي شك.')}
+            </Txt>
           </View>
         </View>
       </Modal>

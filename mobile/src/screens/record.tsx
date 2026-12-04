@@ -9,8 +9,8 @@ import { BottomTabs } from '../nav';
 import { PatientHeader } from './patientHome';
 
 export function MedicalRecordScreen() {
-  const { pal, t, back, data, sharePrescription, logAudit } = useStore();
-  const patient = data.patients.find((p) => p.id === 'p-nadia')!;
+  const { pal, t, back, data, sharePrescription, logAudit, patientId } = useStore();
+  const patient = data.patients.find((p) => p.id === patientId)!;
   const [link, setLink] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const visits = data.consultations.filter((c) => c.patientId === patient.id);

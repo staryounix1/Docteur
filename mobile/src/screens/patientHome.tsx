@@ -36,8 +36,8 @@ export function PatientHeader({ title, subtitle }: { title: string; subtitle: st
 }
 
 export function PatientHomeScreen() {
-  const { pal, t, data, go, queueFor, myNextAppointment, setAppointmentStatus } = useStore();
-  const { entry, ahead } = queueFor('p-nadia');
+  const { pal, t, data, go, queueFor, myNextAppointment, setAppointmentStatus, patientId } = useStore();
+  const { entry, ahead } = queueFor(patientId);
   const next = myNextAppointment();
   const [doseTaken, setDoseTaken] = useState(false);
   const position = entry ? data.queue.filter((q) => q.status === 'waiting').sort((a, b) => a.number - b.number).findIndex((q) => q.id === entry.id) + 1 : 0;

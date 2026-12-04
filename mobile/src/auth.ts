@@ -11,7 +11,7 @@ export type Account = {
   home: string;
 };
 
-export type Session = { email: string; role: StaffRole; name: string };
+export type Session = { email: string; role: Role; name: string; patientId?: string };
 
 export const ACCOUNTS: Account[] = [
   {
@@ -37,6 +37,8 @@ export function findAccount(email: string, password: string): Account | null {
   return ACCOUNTS.find((a) => a.email === normalized && a.password === password) ?? null;
 }
 
-export function homeFor(role: StaffRole): string {
-  return role === 'doctor' ? 'doctor-home' : 'reception';
+export function homeFor(role: Role): string {
+  if (role === 'doctor') return 'doctor-home';
+  if (role === 'receptionist') return 'reception';
+  return 'patient-home';
 }
